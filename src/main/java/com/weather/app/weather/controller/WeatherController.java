@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.HttpClientErrorException;
 
 import static java.util.Objects.isNull;
 
@@ -25,7 +24,7 @@ import static java.util.Objects.isNull;
 @Tag(name = "Weather", description = "Weather endpoints")
 public class WeatherController {
 
-    private final WeatherService weatherService;
+    private WeatherService weatherService;
 
     @Operation(
             summary = "Getting information about weather for specified localization",
