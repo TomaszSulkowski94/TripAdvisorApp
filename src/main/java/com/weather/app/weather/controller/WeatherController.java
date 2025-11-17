@@ -21,7 +21,7 @@ import static java.util.Objects.isNull;
 @RestController
 @RequestMapping(value = "weather")
 @AllArgsConstructor
-@Tag(name = "Weather a", description = "Weather endpoints")
+@Tag(name = "Weather", description = "Weather endpoints")
 public class WeatherController {
 
     private WeatherService weatherService;
