@@ -12,7 +12,7 @@
 	<artifactId>weatherApp</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>weather.app</name>
-	<description>Demo project for Spring Boot</description>
+	<description>Trip Advisor For Location App</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -31,13 +31,12 @@
 	</properties>
 	<dependencies>
 
-
-
 		<dependency>
-			<groupId>io.springfox</groupId>
-			<artifactId>springfox-swagger-ui</artifactId>
-			<version>3.0.0</version>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.5.0</version>
 		</dependency>
+
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>

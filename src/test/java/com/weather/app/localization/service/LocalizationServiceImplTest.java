@@ -27,7 +27,7 @@ class LocalizationServiceImplTest {
     void getCityShouldPass() {
         //given
         //when
-        City city = localizationService.getCity("Warszawa", "Polska", 1);
+        City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
         assertEquals("PL", city.getCountryCode());
@@ -39,7 +39,7 @@ class LocalizationServiceImplTest {
     void getCityWithNameCountrySizeShouldPass() {
         //given
         //when
-        City city = localizationService.getCity("Warszawa", "Polska", 1);
+        City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
         assertEquals("PL", city.getCountryCode());
@@ -51,7 +51,7 @@ class LocalizationServiceImplTest {
     void getCityWithNameCountryShouldPass() {
         //given
         //when
-        City city = localizationService.getCity("Warszawa", "Polska", null);
+        City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
         assertEquals("PL", city.getCountryCode());
@@ -63,7 +63,7 @@ class LocalizationServiceImplTest {
     void getCityWithNameShouldPass() {
         //given
         //when
-        City city = localizationService.getCity("Warszawa", null, null);
+        City city = localizationService.getCity("Warszawa", null);
         //then
         assertEquals("Warszawa", city.getName());
         assertEquals("PL", city.getCountryCode());
@@ -76,7 +76,7 @@ class LocalizationServiceImplTest {
         //given
         //when
         //then
-        assertThrows(NullPointerException.class, () -> localizationService.getCity("incorrectName", null, null));
+        assertThrows(NullPointerException.class, () -> localizationService.getCity("incorrectName", null));
     }
 
     @Test

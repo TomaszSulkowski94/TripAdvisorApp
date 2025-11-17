@@ -57,7 +57,7 @@ public class WeatherServiceImpl implements WeatherService {
 
     @Override
     public CurrentWeather getCurrentWeatherForCity(String cityName, String country) {
-        City city = localizationService.getCity(cityName, country, null);
+        City city = localizationService.getCity(cityName, country);
         return getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()));
     }
 

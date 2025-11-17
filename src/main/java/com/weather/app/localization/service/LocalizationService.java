@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface LocalizationService {
 
-    City getCity(String cityName, String country, Integer size);
+    City getCity(String cityName, String country);
 
     List<City> getCities(String cityName, String country, Integer size);
 

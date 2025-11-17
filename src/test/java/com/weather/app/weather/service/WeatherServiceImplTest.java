@@ -71,7 +71,7 @@ class WeatherServiceImplTest {
         //when
         ReflectionTestUtils.setField(weatherService, "apiKey", "cc43bd14f737f83d76e29c00a40a7a18");
         City city = new City("Warszawa", 56.22977, 23.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
-        when(localizationService.getCity(cityName,country,null)).thenReturn(city);
+        when(localizationService.getCity(cityName,country)).thenReturn(city);
         when(weatherService.getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()),String.valueOf(city.getLongitude()))).thenReturn(prepareCurrentWeather());
         CurrentWeather currentWeather = weatherService.getCurrentWeatherForCity(cityName, country);
         //then

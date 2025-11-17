@@ -23,7 +23,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public Trip getWeatherAndTripAdvicesForLocalization(String cityName, String country, int radius, int numberOfAdvices) {
-        City city = localizationService.getCity(cityName, country, 1);
+        City city = localizationService.getCity(cityName, country);
         CurrentWeather currentWeather = weatherService.getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()));
         List<TripAdvice> tripAdvices;
         if (WeatherDescriptions.CLEAR.getDescription().equalsIgnoreCase(currentWeather.getMainWeather()) || WeatherDescriptions.CLOUDS.getDescription().equalsIgnoreCase(currentWeather.getMainWeather())) {
@@ -36,7 +36,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public Trip getWeatherAndTripAdvicesForLocalizationWithCategories(String categories, String cityName, String country, int radius, int numberOfAdvices) {
-        City city = localizationService.getCity(cityName, country, 1);
+        City city = localizationService.getCity(cityName, country);
         CurrentWeather currentWeather = weatherService.getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()));
         List<TripAdvice> tripAdvices = tripAdvisorService.getCustomAdvices(categories, city.getLatitude(), city.getLongitude(), radius, numberOfAdvices);
         return new Trip(tripAdvices, currentWeather, city);

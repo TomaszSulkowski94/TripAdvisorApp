@@ -36,7 +36,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), any(), any())).thenReturn(sampleCity);
+        when(localizationService.getCity(anyString(), any())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -51,7 +51,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString(), any())).thenReturn(sampleCity);
+        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -67,7 +67,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString(), anyInt())).thenReturn(sampleCity);
+        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -84,7 +84,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString(), anyInt())).thenReturn(sampleCity);
+        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -119,7 +119,7 @@ class LocalizationControllerTest {
     @Test
     void getCityWithIncorrectCityNameShouldFail() throws Exception {
         //given
-        when(localizationService.getCity(anyString(), any(), any())).thenThrow(NullPointerException.class);
+        when(localizationService.getCity(anyString(), any())).thenThrow(NullPointerException.class);
         //when
         mockMvc.perform(
                         get(URL + "/city")

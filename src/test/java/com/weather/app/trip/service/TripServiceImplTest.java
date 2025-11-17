@@ -54,7 +54,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country, 1)).thenReturn(prepareSampleCity());
+        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.CLEAR.getDescription(), "bezchmurnie"));
         when(tripAdvisorService.getGoodWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
@@ -75,7 +75,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country, 1)).thenReturn(prepareSampleCity());
+        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.RAIN.getDescription(), "deszczowo"));
         when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
@@ -97,7 +97,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country, 1)).thenReturn(prepareSampleCity());
+        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.CLEAR.getDescription(), "bezchmurnie"));
         when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalizationWithCategories(categories, cityName, country, radius, numberOfAdvices);

@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.weather.app.localization.model.City;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,9 +39,9 @@ public class LocalizationServiceImpl implements LocalizationService {
     }
 
     @Override
-    public City getCity(String cityName, String country, Integer size) {
+    public City getCity(String cityName, String country) {
         log.info("Getting city localization based on name {}, country {}", cityName, country);
-        return getCities(cityName, country, size).getFirst();
+        return getCities(cityName, country, 1).getFirst();
     }
 
     @Override
@@ -72,7 +71,7 @@ public class LocalizationServiceImpl implements LocalizationService {
         JsonArray resultsArray = jsonObject.getAsJsonArray("results");
         List<City> results = gson.fromJson(resultsArray, new TypeToken<List<City>>() {
         }.getType());
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             throw new NullPointerException("Not found any cities");
         }
         return results;
