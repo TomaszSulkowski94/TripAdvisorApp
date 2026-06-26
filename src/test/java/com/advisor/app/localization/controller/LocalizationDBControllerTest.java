@@ -1,0 +1,205 @@
+package com.advisor.app.localization.controller;
+
+import com.advisor.app.localization.model.CityDto;
+import com.advisor.app.localization.model.CityEntity;
+import com.advisor.app.localization.service.LocalizationService;
+import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Collections;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(LocalizationDBController.class)
+class LocalizationDBControllerTest {
+
+    private static final String URL = "/localization-db";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private LocalizationService localizationService;
+
+    @Test
+    void pingController() throws Exception {
+        mockMvc.perform(
+                        get(URL + "/ping")
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().string("Localization db controller is ready for use"));
+    }
+
+    @Test
+    void getCitiesFromDBShouldPass() throws Exception {
+        //given
+        when(localizationService.getAllCitiesFromDB()).thenReturn(prepareReturnList());
+        //when
+        mockMvc.perform(
+                        get(URL + "/cities")
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().string("[{\"id\":1,\"name\":\"Warsaw\",\"latitude\":52.2297,\"longitude\":21.0122,\"timezone\":\"Europe/Warsaw\",\"country\":\"Poland\",\"countryCode\":\"PL\",\"district\":\"Masovian\"},{\"id\":2,\"name\":\"Krakow\",\"latitude\":50.0647,\"longitude\":19.945,\"timezone\":\"Europe/Warsaw\",\"country\":\"Poland\",\"countryCode\":\"PL\",\"district\":\"Lesser Poland\"}]"));
+        //then
+    }
+
+    @Test
+    void getCityByIdShouldPass() throws Exception {
+        //given
+        when(localizationService.getCityFromDb(anyLong())).thenReturn(
+                new CityEntity(
+                        1L,
+                        "Warsaw",
+                        52.2297,
+                        21.0122,
+                        "Europe/Warsaw",
+                        "Poland",
+                        "PL",
+                        "Masovian",
+                        Collections.emptyList()
+                )
+        );
+        //when
+        mockMvc.perform(
+                        get(URL + "/city")
+                                .queryParam("cityId", "1")
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"id\":1,\"name\":\"Warsaw\",\"latitude\":52.2297,\"longitude\":21.0122,\"timezone\":\"Europe/Warsaw\",\"country\":\"Poland\",\"countryCode\":\"PL\",\"district\":\"Masovian\",\"users\":[]}"));
+        //then
+    }
+
+    @Test
+    void getCityFromDBShouldReturnBadRequest() throws Exception {
+        //given
+        when(localizationService.getCityFromDb(anyLong())).thenThrow(new EntityNotFoundException("Not found city with id {1L}"));
+        //when
+        mockMvc.perform(
+                        get(URL + "/city")
+                                .queryParam("cityId", "1")
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Not found city with id {1L}"));
+        //then
+    }
+
+    @Test
+    void saveCityToDBShouldReturnCreated() throws Exception {
+        //given
+        CityEntity savedEntity = new CityEntity(1L, "Warsaw", 52.2297, 21.0122, "Europe/Warsaw", "Poland", "PL", "Masovian", Collections.emptyList());
+
+        when(localizationService.saveCityToDB(any(CityDto.class))).thenReturn(savedEntity);
+
+        //when
+        mockMvc.perform(
+                        post(URL + "/city")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "name": "Warsaw",
+                                            "latitude": 52.2297,
+                                            "longitude": 21.0122,
+                                            "timezone": "Europe/Warsaw",
+                                            "country": "Poland",
+                                            "countryCode": "PL",
+                                            "district": "Masovian"
+                                        }
+                                        """)
+                )
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/city/1"));
+        //then
+    }
+
+    @Test
+    void saveCityToDBShouldReturnBadRequest() throws Exception {
+        //given
+        when(localizationService.saveCityToDB(any(CityDto.class))).thenThrow(new RuntimeException("Error while saving city"));
+
+        //when
+        mockMvc.perform(
+                        post(URL + "/city")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "name": "Warsaw",
+                                            "latitude": 52.2297,
+                                            "longitude": 21.0122,
+                                            "timezone": "Europe/Warsaw",
+                                            "country": "Poland",
+                                            "countryCode": "PL",
+                                            "district": "Masovian"
+                                        }
+                                        """)
+
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Error while saving city"));
+        //then
+    }
+
+    @Test
+    void removeCityFromDBShouldReturnOk() throws Exception {
+        //given
+        doNothing().when(localizationService).removeCityFromDb(anyLong());
+
+        //when
+        mockMvc.perform(
+                        delete(URL)
+                                .queryParam("cityId", "1")
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().string("Successfully removed city with id {1} from DB"));
+        //then
+    }
+
+
+    @Test
+    void removeCityFromDBShouldReturnBadRequest() throws Exception {
+        //given
+        doThrow(new EntityNotFoundException("Not found city with id {1L}"))
+                .when(localizationService).removeCityFromDb(anyLong());
+
+        //when
+        mockMvc.perform(
+                        delete(URL)
+                                .queryParam("cityId", "1")
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Not found city with id {1L}"));
+        //then
+    }
+
+    private List<CityDto> prepareReturnList() {
+        return List.of(
+                new CityDto(
+                        1L,
+                        "Warsaw",
+                        52.2297,
+                        21.0122,
+                        "Europe/Warsaw",
+                        "Poland",
+                        "PL",
+                        "Masovian"
+                ),
+                new CityDto(
+                        2L,
+                        "Krakow",
+                        50.0647,
+                        19.945,
+                        "Europe/Warsaw",
+                        "Poland",
+                        "PL",
+                        "Lesser Poland")
+        );
+    }
+}
