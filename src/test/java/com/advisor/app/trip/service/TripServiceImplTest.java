@@ -3,17 +3,16 @@ package com.advisor.app.trip.service;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.geo.service.TripAdvisorService;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.service.LocalizationService;
 import com.advisor.app.trip.model.Trip;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.WeatherDescriptions;
 import com.advisor.app.weather.service.WeatherService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,12 +20,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
 
+@ExtendWith(MockitoExtension.class)
 class TripServiceImplTest {
 
-    private TripService tripService;
-    private AutoCloseable mocks;
+    @InjectMocks
+    private TripServiceImpl tripService;
 
     @Mock
     private TripAdvisorService tripAdvisorService;
@@ -34,18 +33,6 @@ class TripServiceImplTest {
     private LocalizationService localizationService;
     @Mock
     private WeatherService weatherService;
-
-    @BeforeEach
-    void setUp() {
-        mocks = openMocks(this);
-        tripService = new TripServiceImpl(tripAdvisorService, localizationService, weatherService);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        Mockito.validateMockitoUsage();
-        mocks.close();
-    }
 
     @Test
     void getWeatherAndTripAdvicesForLocalizationWithGoodConditions() {

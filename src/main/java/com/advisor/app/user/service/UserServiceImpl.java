@@ -29,10 +29,7 @@ public class UserServiceImpl implements UserService {
         this.cityRepository = cityRepository;
     }
 
-    @Override
-    public void removeUserByName(String userName) {
-        userRepository.deleteByUserName(userName);
-    }
+
 
     @Override
     public UserDto getUserDtoById(Long userId) {

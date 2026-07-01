@@ -95,6 +95,66 @@ class WeatherControllerIntegrationTest {
     }
 
     @Test
+    void getForecastWeatherForCityShouldPass() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/localization?lat=52.22977&lon=21.01178";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is2xxSuccessful());
+    }
+
+    @Test
+    void getForecastForCityShouldFailWithMissingCountryParam() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/localization?lon=21.01178";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
+    void getForecastForCityShouldFailWithMissingCityNameParam() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/localization?lat=52.22977";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
+    void getForecastWeatherForLocalizationShouldPass() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/city?cityName=Warszawa&country=Polska";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is2xxSuccessful());
+    }
+
+    @Test
+    void getForecastForLocalizationShouldFailWithMissingCountryParam() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/city?cityName=Warszawa";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
+    void getForecastForLocalizationShouldFailWithMissingCityNameParam() {
+        //given
+        String url = LOCALHOST + port + WEATHER_PATH + "/forecast/city?country=Polska";
+        //when
+        ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+        //then
+        assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
     void pingShouldPass() {
         //given
         String url = LOCALHOST + port + WEATHER_PATH + "/ping";

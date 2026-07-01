@@ -4,6 +4,8 @@ import com.advisor.app.geo.model.TripAdvice;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,9 +23,8 @@ import static org.mockito.MockitoAnnotations.openMocks;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@ExtendWith(MockitoExtension.class)
 class TripAdvisorServiceImplTest {
-
-    private AutoCloseable mocks;
 
     @Value("${geoapify.api.key}")
     private String apiKey;
@@ -33,17 +34,6 @@ class TripAdvisorServiceImplTest {
 
     @Autowired
     private TripAdvisorServiceImpl tripAdvisorService;
-
-    @BeforeEach
-    void setUp() {
-        mocks = openMocks(this);
-        tripAdvisorService = new TripAdvisorServiceImpl(tripAdvisorDeserializer);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        mocks.close();
-    }
 
     @Test
     void getCustomAdvicesShouldPass() {

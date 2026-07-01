@@ -11,8 +11,10 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
@@ -21,19 +23,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
 
+@ExtendWith(MockitoExtension.class)
 class LocalizationServiceImplTest {
 
     @Mock
     private CityRepository cityRepository;
     private LocalizationService localizationService;
-    private AutoCloseable mocks;
 
 
     @BeforeEach
     void setUp() {
-        mocks = openMocks(this);
         localizationService = new LocalizationServiceImpl(new Gson(), cityRepository);
     }
 
@@ -161,7 +161,7 @@ class LocalizationServiceImplTest {
         JsonArray resultsArray = new JsonArray();
         jsonObject.add("results", resultsArray);
         when(mockedJson.fromJson(anyString(), eq(JsonObject.class))).thenReturn(jsonObject);
-        when(mockedJson.fromJson(resultsArray, new TypeToken<List<CityDto>>() {
+        when(mockedJson.fromJson(resultsArray, new TypeToken<List<City>>() {
         }.getType())).thenReturn(emptyList());
         //when
         assertThrows(NullPointerException.class, () -> new LocalizationServiceImpl(mockedJson, cityRepository).getCities("Warszawa", "Polska}", null));

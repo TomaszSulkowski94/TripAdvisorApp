@@ -3,10 +3,11 @@ package com.advisor.app.weather.service;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationService;
 import com.advisor.app.weather.model.CurrentWeather;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import com.advisor.app.weather.model.ForecastWeather;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,15 +25,14 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@ExtendWith(MockitoExtension.class)
 class WeatherServiceImplTest {
 
     @Autowired
     private WeatherServiceImpl weatherService;
-    private AutoCloseable mocks;
 
     @Value("${language}")
     private String language;
@@ -45,16 +45,8 @@ class WeatherServiceImplTest {
     private CurrentWeatherDeserializer currentWeatherDeserializer;
     @MockitoBean
     private LocalizationService localizationService;
-
-    @BeforeEach
-    void setUp() {
-        mocks = openMocks(this);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        mocks.close();
-    }
+    @MockitoBean
+    private ForecastWeatherDeserializer forecastWeatherDeserializer;
 
     @Test
     void getCurrentWeatherForCitiesShouldPass() {
@@ -84,8 +76,8 @@ class WeatherServiceImplTest {
         //when
         when(localizationService.getCity("Warszawa", country)).thenReturn(warsaw);
         when(localizationService.getCity("Krakow", country)).thenReturn(krakow);
-        when(currentWeatherDeserializer.deserializeWeather(anyString())).thenReturn(prepareCurrentWeatherWarsaw());
-        when(currentWeatherDeserializer.deserializeWeather(anyString())).thenReturn(prepareCurrentWeatherCracow());
+        when(currentWeatherDeserializer.deserialize(anyString())).thenReturn(prepareCurrentWeatherWarsaw());
+        when(currentWeatherDeserializer.deserialize(anyString())).thenReturn(prepareCurrentWeatherCracow());
         Map<String, CurrentWeather> result = weatherService.getCurrentWeatherForCities(cities, country);
         //then
         assertFalse(result.isEmpty());
@@ -103,7 +95,7 @@ class WeatherServiceImplTest {
         String lat = "52.23";
         String lon = "21.02";
         //when
-        when(currentWeatherDeserializer.deserializeWeather(anyString())).thenReturn(prepareCurrentWeatherWarsaw());
+        when(currentWeatherDeserializer.deserialize(anyString())).thenReturn(prepareCurrentWeatherWarsaw());
         CurrentWeather currentWeather = weatherService.getCurrentWeatherForLocalization(lat, lon);
         //then
         assertEquals("bezchmurnie", currentWeather.getWeatherDescription());
@@ -149,6 +141,87 @@ class WeatherServiceImplTest {
         //when
         //then
         assertThrows(WebClientResponseException.class, () -> weatherService.getCurrentWeatherForLocalization(lat, lon));
+    }
+
+    @Test
+    void getForecastForLocalizationShouldPass() {
+        //given
+        String lat = "52.23";
+        String lon = "21.02";
+        //when
+        when(forecastWeatherDeserializer.deserialize(anyString())).thenReturn(prepareForecastWarsaw());
+        List<ForecastWeather> forecast = weatherService.getForecastForLocalization(lat, lon);
+        //then
+        assertEquals(2, forecast.size());
+
+        ForecastWeather first = forecast.get(0);
+        assertEquals(LocalDateTime.parse("2026-06-30T15:00:00"), first.getHour());
+        assertEquals(304.62, first.getTemp());
+        assertEquals(305.76, first.getTempMax());
+        assertEquals(304.62, first.getTempMin());
+        assertEquals(304.85, first.getFeelsLike());
+        assertEquals(1020.0, first.getPressure());
+        assertEquals(41.0, first.getHumidity());
+        assertEquals("Clouds", first.getMainWeather());
+        assertEquals("few clouds", first.getWeatherDescription());
+
+        ForecastWeather second = forecast.get(1);
+        assertEquals(LocalDateTime.parse("2026-06-30T18:00:00"), second.getHour());
+        assertEquals(306.2, second.getTemp());
+    }
+
+    @Test
+    void getForecastForCityShouldPass() {
+        //given
+        String cityName = "Warszawa";
+        String country = "Polska";
+        //when
+        City city = new City("Warszawa", 56.22977, 23.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
+        when(localizationService.getCity(cityName, country)).thenReturn(city);
+        when(weatherService.getForecastForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()))).thenReturn(prepareForecastWarsaw());
+        List<ForecastWeather> forecast = weatherService.getForecastWeatherForCity(cityName, country);
+        //then
+        assertEquals(2, forecast.size());
+        assertEquals("Clouds", forecast.get(0).getMainWeather());
+        assertEquals("few clouds", forecast.get(0).getWeatherDescription());
+    }
+
+    @Test
+    void getForecastForIncorrectLocalizationShouldFail() {
+        //given
+        String lat = "52.23";
+        String lon = "Incorrect";
+        //when
+        //then
+        assertThrows(WebClientResponseException.class, () -> weatherService.getForecastForLocalization(lat, lon));
+    }
+
+    private List<ForecastWeather> prepareForecastWarsaw() {
+        return List.of(
+                ForecastWeather.builder()
+                        .hour(LocalDateTime.parse("2026-06-30T15:00:00"))
+                        .temp(304.62)
+                        .tempMax(305.76)
+                        .tempMin(304.62)
+                        .feelsLike(304.85)
+                        .pressure(1020.0)
+                        .humidity(41.0)
+                        .mainWeather("Clouds")
+                        .weatherDescription("few clouds")
+                        .build(),
+
+                ForecastWeather.builder()
+                        .hour(LocalDateTime.parse("2026-06-30T18:00:00"))
+                        .temp(306.2)
+                        .tempMax(307.28)
+                        .tempMin(306.2)
+                        .feelsLike(308.18)
+                        .pressure(1019.0)
+                        .humidity(45.0)
+                        .mainWeather("Clouds")
+                        .weatherDescription("scattered clouds")
+                        .build()
+        );
     }
 
     private CurrentWeather prepareCurrentWeatherWarsaw() {

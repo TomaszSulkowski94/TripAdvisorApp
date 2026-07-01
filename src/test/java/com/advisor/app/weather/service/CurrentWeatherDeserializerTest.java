@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CurrentWeatherDeserializerTest {
 
     @Test
-    void deserializeWeatherShouldPass() {
+    void deserializeShouldPass() {
         //given
         String sampleJson = """
                 {
@@ -62,7 +62,7 @@ class CurrentWeatherDeserializerTest {
                 }
                 """;
         //when
-        CurrentWeather currentWeather = new CurrentWeatherDeserializer().deserializeWeather(sampleJson);
+        CurrentWeather currentWeather = new CurrentWeatherDeserializer().deserialize(sampleJson);
         //then
         assertEquals("bezchmurnie", currentWeather.getWeatherDescription());
         assertEquals(9.81, currentWeather.getTempMax());
@@ -77,7 +77,7 @@ class CurrentWeatherDeserializerTest {
     }
 
     @Test
-    void deserializeWeatherShouldFailWithMalformedJson() {
+    void deserializeShouldFailWithMalformedJson() {
         //given
         String incorrectJson = """
                 {
@@ -127,18 +127,18 @@ class CurrentWeatherDeserializerTest {
                 }
                 """;
         //when
-        assertThrows(ClassCastException.class, () -> new CurrentWeatherDeserializer().deserializeWeather(incorrectJson));
+        assertThrows(ClassCastException.class, () -> new CurrentWeatherDeserializer().deserialize(incorrectJson));
         //then
     }
 
     @Test
-    void deserializeWeatherShouldFailWithIncorrectJson() {
+    void deserializeShouldFailWithIncorrectJson() {
         //given
         String incorrectJson = """
                {incorrectJson}
                 """;
         //when
-        assertThrows(JsonSyntaxException.class, () -> new CurrentWeatherDeserializer().deserializeWeather(incorrectJson));
+        assertThrows(JsonSyntaxException.class, () -> new CurrentWeatherDeserializer().deserialize(incorrectJson));
         //then
     }
 }

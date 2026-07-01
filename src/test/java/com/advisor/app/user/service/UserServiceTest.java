@@ -7,10 +7,11 @@ import com.advisor.app.user.model.User;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.model.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,36 +22,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
 
+@ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-    private UserService userService;
-    private AutoCloseable mocks;
+    @InjectMocks
+    private UserServiceImpl userService;
 
     @Mock
     private UserRepository userRepository;
     @Mock
     private CityRepository cityRepository;
-
-    @BeforeEach
-    void setUp() {
-        mocks = openMocks(this);
-        userService = new UserServiceImpl(userRepository, cityRepository);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        mocks.close();
-    }
-
-    @Test
-    void removeUserByNameShouldCallRepository() {
-        // when
-        userService.removeUserByName("jankowalski");
-        // then
-        verify(userRepository).deleteByUserName("jankowalski");
-    }
 
     @Test
     void getUserDtoByIdShouldReturnDto() {

@@ -27,7 +27,18 @@ public class TripAdvisorController {
 
     private final TripAdvisorService tripAdvisorService;
 
-
+    @Operation(
+            summary = "Ping controller",
+            description = "Checks the availability of the Trip Advisor controller. Returns a message confirming the service is ready."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Controller is up and running",
+                    content = @Content(mediaType = "text/plain")
+            )
+    })
+    //localhost:8080/advices/ping
     @GetMapping("/ping")
     public ResponseEntity<String> pingController(){
         return ResponseEntity.ok("Trip Advisor controller is ready for use");

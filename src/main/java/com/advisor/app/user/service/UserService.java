@@ -7,8 +7,6 @@ import java.util.List;
 
 public interface UserService {
 
-    void removeUserByName(String userName);
-
     UserDto getUserDtoById(Long userId);
 
     UserDto getUserByName(String userName);

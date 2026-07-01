@@ -30,6 +30,18 @@ public class LocalizationController {
         this.localizationService = localizationService;
     }
 
+    @Operation(
+            summary = "Ping controller",
+            description = "Checks the availability of the Localization controller. Returns a message confirming the service is ready."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Controller is up and running",
+                    content = @Content(mediaType = "text/plain")
+            )
+    })
+    //localhost:8080/localization/ping
     @GetMapping("/ping")
     public ResponseEntity<String> pingController() {
         return ResponseEntity.ok("Localization controller is ready for use");

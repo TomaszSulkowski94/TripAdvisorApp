@@ -12,7 +12,7 @@ import static java.time.ZoneOffset.UTC;
 
 @Service
 @NoArgsConstructor
-public class CurrentWeatherDeserializer {
+public class CurrentWeatherDeserializer implements Deserializer<CurrentWeather> {
 
     private static final String MAIN = "main";
     private static final String SYS = "sys";
@@ -29,7 +29,8 @@ public class CurrentWeatherDeserializer {
     private static final String NAME = "name";
     private static final String SPEED = "speed";
 
-    public CurrentWeather deserializeWeather(String json) {
+    @Override
+    public CurrentWeather deserialize(String json) {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         LocalDateTime sunsetTime = LocalDateTime.ofEpochSecond(root.getAsJsonObject(SYS).getAsJsonObject().get(SUNSET).getAsLong(), 0, UTC);
         LocalDateTime sunriseTime = LocalDateTime.ofEpochSecond(root.getAsJsonObject(SYS).getAsJsonObject().get(SUNRISE).getAsLong(), 0, UTC);

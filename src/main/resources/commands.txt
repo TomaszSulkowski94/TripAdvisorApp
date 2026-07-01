@@ -1,4 +1,0 @@
-Running application - docker compose up --build
-Deleting images - docker compose down
-Deleting images with DB restarting - docker compose down -v
-Running query on DB - docker exec -it tripadvisorapp-postgres-1 psql -U user -d tripadvisor -c "Query;"
