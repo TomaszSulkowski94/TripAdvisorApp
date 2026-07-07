@@ -3,7 +3,7 @@ package com.advisor.app.user.service;
 import com.advisor.app.localization.model.CityEntity;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityRepository;
-import com.advisor.app.user.model.User;
+import com.advisor.app.auth.model.User;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.model.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,8 +29,6 @@ public class UserServiceImpl implements UserService {
         this.cityRepository = cityRepository;
     }
 
-
-
     @Override
     public UserDto getUserDtoById(Long userId) {
         return getUserById(userId).mapToDto();
@@ -46,8 +44,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto getUserByName(String userName) {
-        return userRepository.findByUserName(userName).get().mapToDto();
+    public UserDto getUserByName(String username) {
+        return userRepository.findByUsername(username).get().mapToDto();
     }
 
     @Override

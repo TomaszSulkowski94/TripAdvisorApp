@@ -25,6 +25,23 @@ public class UserController {
     }
 
     @Operation(
+            summary = "Ping controller",
+            description = "Checks the availability of the User controller. Returns a message confirming the service is ready."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "User controller is ready for use",
+                    content = @Content(mediaType = "text/plain")
+            )
+    })
+    //localhost:8080/user/ping
+    @GetMapping("/ping")
+    public ResponseEntity<?> ping() {
+        return ResponseEntity.ok("User controller is ready for use");
+    }
+
+    @Operation(
             summary = "Get all users",
             description = "Retrieves a list of all users."
     )

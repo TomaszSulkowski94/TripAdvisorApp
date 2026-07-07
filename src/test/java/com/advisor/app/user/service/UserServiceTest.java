@@ -3,7 +3,7 @@ package com.advisor.app.user.service;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
 import com.advisor.app.localization.model.CityRepository;
-import com.advisor.app.user.model.User;
+import com.advisor.app.auth.model.User;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.model.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -42,7 +42,7 @@ class UserServiceTest {
         UserDto result = userService.getUserDtoById(1L);
         // then
         assertThat(result).isNotNull();
-        assertThat(result.getUserName()).isEqualTo("jankowalski");
+        assertThat(result.getUsername()).isEqualTo("jankowalski");
     }
 
     @Test
@@ -59,18 +59,18 @@ class UserServiceTest {
     @Test
     void getUserByNameShouldReturnDto() {
         // given
-        when(userRepository.findByUserName("jankowalski")).thenReturn(Optional.of(prepareUser()));
+        when(userRepository.findByUsername("jankowalski")).thenReturn(Optional.of(prepareUser()));
         // when
         UserDto result = userService.getUserByName("jankowalski");
         // then
         assertThat(result).isNotNull();
-        assertThat(result.getUserName()).isEqualTo("jankowalski");
+        assertThat(result.getUsername()).isEqualTo("jankowalski");
     }
 
     @Test
     void getUserByNameShouldThrowWhenUserNotFound() {
         // given
-        when(userRepository.findByUserName("nieznany")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("nieznany")).thenReturn(Optional.empty());
         //when
         // then
         assertThatThrownBy(() -> userService.getUserByName("nieznany"))
@@ -208,13 +208,13 @@ class UserServiceTest {
     void getUsersShouldReturnAllUsers() {
         // given
         User user = prepareUser();
-        User secondUser = User.builder().id(2L).userName("annowak").favouritePlaces(new ArrayList<>()).build();
+        User secondUser = User.builder().id(2L).username("annowak").favouritePlaces(new ArrayList<>()).build();
         when(userRepository.findAll()).thenReturn(List.of(user, secondUser));
         // when
         List<UserDto> result = userService.getUsers();
         // then
         assertThat(result).hasSize(2);
-        assertThat(result).extracting(UserDto::getUserName)
+        assertThat(result).extracting(UserDto::getUsername)
                 .containsExactlyInAnyOrder("jankowalski", "annowak");
     }
 
@@ -238,7 +238,7 @@ class UserServiceTest {
     private User prepareUser() {
         return User.builder()
                 .id(1L)
-                .userName("jankowalski")
+                .username("jankowalski")
                 .favouritePlaces(new ArrayList<>(List.of(prepareCityEntity())))
                 .build();
     }

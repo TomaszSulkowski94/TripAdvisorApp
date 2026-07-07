@@ -1,10 +1,12 @@
 package com.advisor.app.geo.controller;
 
+import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.geo.service.TripAdvisorService;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,15 +25,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TripAdvisorController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class TripAdvisorControllerTest {
 
     private static final String URL = "/advices";
 
     @Autowired
     private MockMvc mockMvc;
-
     @MockitoBean
     private TripAdvisorService tripAdvisorService;
+    @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
 
     @Test
     void pingShouldPass() throws Exception {

@@ -1,10 +1,14 @@
 package com.advisor.app.weather.controller;
 
+import com.advisor.app.auth.config.SecurityConfig;
+import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.ForecastWeather;
 import com.advisor.app.weather.service.WeatherService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -21,13 +25,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(WeatherController.class)
+@WebMvcTest(value = WeatherController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class WeatherControllerTest {
 
     private static final String URL = "/weather";
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
 
     @MockitoBean
     private WeatherService weatherService;

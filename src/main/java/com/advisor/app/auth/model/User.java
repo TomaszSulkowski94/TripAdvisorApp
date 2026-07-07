@@ -1,6 +1,7 @@
-package com.advisor.app.user.model;
+package com.advisor.app.auth.model;
 
 import com.advisor.app.localization.model.CityEntity;
+import com.advisor.app.user.model.UserDto;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,7 +21,10 @@ public class User {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String userName;
+    private String username;
+
+    @Column(nullable = false, unique = true)
+    private String email;
 
     @Column(nullable = false)
     private String password;
@@ -31,14 +35,17 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "city_id")
     )
-
     private List<CityEntity> favouritePlaces;
+
+    @Column(nullable = false)
+    private String roles;
 
 
     public UserDto mapToDto() {
         return UserDto.builder()
                 .id(id)
-                .userName(userName)
+                .username(username)
+                .roles(roles)
                 .favouritePlaces(favouritePlaces.stream().map(CityEntity::mapToCityDTO).toList())
                 .build();
     }

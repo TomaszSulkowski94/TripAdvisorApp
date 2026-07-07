@@ -1,11 +1,13 @@
 package com.advisor.app.localization.controller;
 
+import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -20,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LocalizationController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class LocalizationControllerTest {
 
     private static final String URL = "/localization";
@@ -29,6 +32,9 @@ class LocalizationControllerTest {
 
     @MockitoBean
     private LocalizationService localizationService;
+
+    @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
 
     @Test
     void pingControllerShouldPass() throws Exception {

@@ -1,5 +1,6 @@
 package com.advisor.app.trip.controller;
 
+import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.trip.model.Trip;
@@ -8,6 +9,7 @@ import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.WeatherDescriptions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TripController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class TripControllerTest {
 
     private static final String URL = "/trip";
@@ -32,6 +35,8 @@ class TripControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private TripService tripService;
+    @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
 
     @Test
     void pingShouldPass() throws Exception {

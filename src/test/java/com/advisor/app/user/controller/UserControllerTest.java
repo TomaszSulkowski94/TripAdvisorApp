@@ -1,11 +1,13 @@
 package com.advisor.app.user.controller;
 
+import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -14,11 +16,12 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(UserController.class)
+@WebMvcTest(value = UserController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
     private static final String URL = "/user";
@@ -27,12 +30,15 @@ class UserControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
+
+    @MockitoBean
     private UserService userService;
 
     private UserDto prepareUserDto() {
         return UserDto.builder()
                 .id(1L)
-                .userName("jankowalski")
+                .username("jankowalski")
                 .favouritePlaces(List.of(prepareCityDto()))
                 .build();
     }
@@ -44,14 +50,22 @@ class UserControllerTest {
                 .build();
     }
 
+    //TODO: POPRAWIC TESTY
+
+    @Test
+    void pingShouldPass() throws Exception {
+        mockMvc.perform(get(URL + "/ping"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("User controller is ready for use"));
+    }
+
     @Test
     void getUsersShouldReturnOkWithUserList() throws Exception {
         when(userService.getUsers()).thenReturn(List.of(prepareUserDto()));
 
         mockMvc.perform(get(URL + "/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].userName").value("jankowalski"))
-                .andExpect(jsonPath("$[0].id").value(1));
+                .andExpect(content().string("[{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]}]"));
     }
 
     @Test
@@ -60,7 +74,7 @@ class UserControllerTest {
 
         mockMvc.perform(get(URL + "/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+                .andExpect(content().string("[]"));
     }
 
     @Test
@@ -78,8 +92,8 @@ class UserControllerTest {
 
         mockMvc.perform(get(URL).queryParam("userId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userName").value("jankowalski"))
-                .andExpect(jsonPath("$.id").value(1));
+                .andExpect(content().string("{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]}")
+                );
     }
 
     @Test
@@ -104,7 +118,8 @@ class UserControllerTest {
 
         mockMvc.perform(put(URL + "/remove-favourite-cities/1/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userName").value("jankowalski"));
+                .andExpect(content().string("{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]}"))
+        ;
     }
 
     @Test
@@ -131,14 +146,14 @@ class UserControllerTest {
     void removeAllCitiesFromUserShouldReturnOkWithUpdatedUser() throws Exception {
         UserDto clearedUser = UserDto.builder()
                 .id(1L)
-                .userName("jankowalski")
+                .username("jankowalski")
                 .favouritePlaces(List.of())
                 .build();
         when(userService.removeFavouritePlaces(1L)).thenReturn(clearedUser);
 
         mockMvc.perform(put(URL + "/remove-favourite-cities/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.favouritePlaces").isEmpty());
+                .andExpect(content().string("{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[]}"));
     }
 
     @Test
@@ -157,8 +172,7 @@ class UserControllerTest {
 
         mockMvc.perform(get(URL + "/cities").queryParam("userId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Warszawa"))
-                .andExpect(jsonPath("$[0].id").value(1));
+                .andExpect(content().string("[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]"));
     }
 
     @Test
@@ -167,7 +181,7 @@ class UserControllerTest {
 
         mockMvc.perform(get(URL + "/cities").queryParam("userId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+                .andExpect(content().string("[]"));
     }
 
     @Test
@@ -186,7 +200,7 @@ class UserControllerTest {
 
         mockMvc.perform(put(URL + "/add-city-to-favourite/1/2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userName").value("jankowalski"));
+                .andExpect(content().string("{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]}"));
     }
 
     @Test

@@ -9,7 +9,7 @@ public interface UserService {
 
     UserDto getUserDtoById(Long userId);
 
-    UserDto getUserByName(String userName);
+    UserDto getUserByName(String username);
 
     UserDto removeFavouritePlaces(Long userId);
 

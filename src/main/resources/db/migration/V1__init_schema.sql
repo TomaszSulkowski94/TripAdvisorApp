@@ -13,8 +13,10 @@ CREATE TABLE cities
 CREATE TABLE users
 (
     id        BIGSERIAL    PRIMARY KEY,
-    user_name VARCHAR(255) NOT NULL UNIQUE,
-    password  VARCHAR(255) NOT NULL
+    username VARCHAR(255) NOT NULL UNIQUE,
+    email     VARCHAR(255) NOT NULL UNIQUE,
+    password  VARCHAR(255) NOT NULL,
+    roles  VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE user_favourite_places

@@ -1,6 +1,6 @@
 package com.advisor.app.localization.model;
 
-import com.advisor.app.user.model.User;
+import com.advisor.app.auth.model.User;
 import jakarta.persistence.*;
 import lombok.*;
 

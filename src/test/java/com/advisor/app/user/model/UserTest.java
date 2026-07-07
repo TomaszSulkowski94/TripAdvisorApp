@@ -1,11 +1,13 @@
 package com.advisor.app.user.model;
 
+import com.advisor.app.auth.model.User;
 import com.advisor.app.localization.model.CityEntity;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.List;
 
+import static com.advisor.app.auth.model.Role.ROLE_USER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class UserTest {
@@ -15,6 +17,8 @@ class UserTest {
         //given
         Long id = 1L;
         String userName = "JohnDoe";
+        String email = "JohnDoe@example.com";
+
         List<CityEntity> favouritePlaces = List.of(
                 new CityEntity(
                         1L,
@@ -28,12 +32,12 @@ class UserTest {
                         Collections.emptyList()
                 )
         );
-        User user = new User(id, userName, "samplePass", favouritePlaces);
+        User user = new User(id, userName, email, "samplePass", favouritePlaces, ROLE_USER.getROLE());
         //when
         UserDto userDto = user.mapToDto();
         //then
         assertEquals(id, userDto.getId());
-        assertEquals(userName, userDto.getUserName());
+        assertEquals(userName, userDto.getUsername());
         assertEquals("Warsaw", userDto.getFavouritePlaces().getFirst().getName());
         assertEquals("Masovian", userDto.getFavouritePlaces().getFirst().getDistrict());
         assertEquals("Europe/Warsaw", userDto.getFavouritePlaces().getFirst().getTimezone());

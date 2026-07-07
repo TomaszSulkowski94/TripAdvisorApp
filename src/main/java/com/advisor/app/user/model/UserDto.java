@@ -15,6 +15,7 @@ import java.util.List;
 public class UserDto {
 
     private final Long id;
-    private final String userName;
+    private final String username;
+    private final String roles;
     private final List<CityDto> favouritePlaces;
 }
