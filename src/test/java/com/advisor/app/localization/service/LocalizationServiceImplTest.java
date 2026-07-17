@@ -1,5 +1,6 @@
 package com.advisor.app.localization.service;
 
+import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
@@ -20,8 +21,7 @@ import java.util.List;
 
 import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -29,19 +29,37 @@ class LocalizationServiceImplTest {
 
     @Mock
     private CityRepository cityRepository;
+    @Mock
+    private HttpRequestService httpRequestService;
     private LocalizationService localizationService;
 
 
     @BeforeEach
     void setUp() {
-        localizationService = new LocalizationServiceImpl(new Gson(), cityRepository);
+        localizationService = new LocalizationServiceImpl(new Gson(), cityRepository, httpRequestService);
     }
 
 
     @Test
     void getCityShouldPass() {
         //given
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
@@ -53,7 +71,23 @@ class LocalizationServiceImplTest {
     @Test
     void getCityWithNameCountrySizeShouldPass() {
         //given
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
@@ -65,7 +99,23 @@ class LocalizationServiceImplTest {
     @Test
     void getCityWithNameCountryShouldPass() {
         //given
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         City city = localizationService.getCity("Warszawa", "Polska");
         //then
         assertEquals("Warszawa", city.getName());
@@ -77,7 +127,23 @@ class LocalizationServiceImplTest {
     @Test
     void getCityWithNameShouldPass() {
         //given
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         City city = localizationService.getCity("Warszawa", null);
         //then
         assertEquals("Warszawa", city.getName());
@@ -99,10 +165,37 @@ class LocalizationServiceImplTest {
         //given
         String cityName = "Warszawa";
         String country = "Polska";
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        },
+                        {
+                            "name": "Katowice",
+                            "latitude": 50.26064,
+                            "longitude": 19.02754,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo śląskie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         List<City> results = localizationService.getCities(cityName, country, 2);
         //then
         assertEquals(2, results.size());
+        assertEquals("Warszawa", results.get(0).getName());
+        assertEquals("Katowice", results.get(1).getName());
     }
 
     @Test
@@ -110,7 +203,32 @@ class LocalizationServiceImplTest {
         //given
         String cityName = "Warszawa";
         String country = "Polska";
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        },
+                        {
+                              "name": "Katowice",
+                              "latitude": 50.26064,
+                              "longitude": 19.02754,
+                              "timezone": "Europe/Warsaw",
+                              "country": "Polska",
+                              "country_code": "PL",
+                              "admin1": "Województwo śląskie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         List<City> results = localizationService.getCities(cityName, country, 2);
         //then
         assertEquals(2, results.size());
@@ -121,7 +239,23 @@ class LocalizationServiceImplTest {
         //given
         String cityName = "Warszawa";
         String country = "Polska";
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         List<City> results = localizationService.getCities(cityName, country, null);
         //then
         assertEquals(1, results.size());
@@ -132,7 +266,23 @@ class LocalizationServiceImplTest {
     void getCitiesWithoutLanguageSizeAndCountry() {
         //given
         String cityName = "Warszawa";
+        String sampleResponse = """
+                {
+                    "results": [
+                        {
+                            "name": "Warszawa",
+                            "latitude": 52.22977,
+                            "longitude": 21.01178,
+                            "timezone": "Europe/Warsaw",
+                            "country": "Polska",
+                            "country_code": "PL",
+                            "admin1": "Województwo mazowieckie"
+                        }
+                    ]
+                }
+                """;
         //when
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(sampleResponse);
         List<City> results = localizationService.getCities(cityName, null, null);
         //then
         assertEquals(1, results.size());
@@ -164,7 +314,8 @@ class LocalizationServiceImplTest {
         when(mockedJson.fromJson(resultsArray, new TypeToken<List<City>>() {
         }.getType())).thenReturn(emptyList());
         //when
-        assertThrows(NullPointerException.class, () -> new LocalizationServiceImpl(mockedJson, cityRepository).getCities("Warszawa", "Polska}", null));
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn("{\"results\":[]}");
+        assertThrows(NullPointerException.class, () -> new LocalizationServiceImpl(mockedJson, cityRepository, httpRequestService).getCities("Warszawa", "Polska}", null));
         //then
     }
 

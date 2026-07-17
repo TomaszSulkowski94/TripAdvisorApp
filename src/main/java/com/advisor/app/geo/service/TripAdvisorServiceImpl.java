@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,27 +22,21 @@ public class TripAdvisorServiceImpl implements TripAdvisorService {
     private String apiKey;
 
     public static final String GEO_API = "https://api.geoapify.com";
+    public static final String GEO_URL_PATH = "/v2/places";
     private static final Integer DEFAULT_LIMIT = 30;
 
     private final TripAdvisorDeserializer tripAdvisorDeserializer;
+    private final HttpRequestService httpRequestService;
 
     @Autowired
-    public TripAdvisorServiceImpl(TripAdvisorDeserializer tripAdvisorDeserializer) {
+    public TripAdvisorServiceImpl(TripAdvisorDeserializer tripAdvisorDeserializer, HttpRequestService httpRequestService) {
         this.tripAdvisorDeserializer = tripAdvisorDeserializer;
+        this.httpRequestService = httpRequestService;
     }
 
     @Override
     public List<TripAdvice> getCustomAdvices(String categories, double lat, double lon, int radius, int size) {
-        log.debug("Creating web client");
-        WebClient webClient = WebClient.create(GEO_API);
-
-        log.debug("Sending request");
-        String responseJson = webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/v2/places").queryParams(prepareQueryParams(categories, lat, lon, radius, size)).build())
-                .retrieve()
-                .bodyToMono(String.class)
-                .block();
-
+        String responseJson = httpRequestService.sendRequest(GEO_API, GEO_URL_PATH, prepareQueryParams(categories, lat, lon, radius, size));
         return tripAdvisorDeserializer.parseResponse(responseJson);
     }
 

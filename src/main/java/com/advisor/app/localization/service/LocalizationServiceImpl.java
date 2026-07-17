@@ -1,5 +1,6 @@
 package com.advisor.app.localization.service;
 
+import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
@@ -15,9 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static java.util.Objects.isNull;
 import static org.apache.logging.log4j.util.Strings.isBlank;
@@ -27,6 +30,7 @@ import static org.apache.logging.log4j.util.Strings.isBlank;
 public class LocalizationServiceImpl implements LocalizationService {
 
     private final static String LOCALIZATION_API = "https://geocoding-api.open-meteo.com";
+    private final static String LOCALIZATION_PATH = "/v1/search";
     private final static String DEFAULT_LANGUAGE = "pl";
     private final static int DEFAULT_LIMIT = 1;
 
@@ -35,11 +39,13 @@ public class LocalizationServiceImpl implements LocalizationService {
 
     private final Gson gson;
     private final CityRepository cityRepository;
+    private final HttpRequestService httpRequestService;
 
     @Autowired
-    public LocalizationServiceImpl(Gson gson, CityRepository cityRepository) {
+    public LocalizationServiceImpl(Gson gson, CityRepository cityRepository, HttpRequestService httpRequestService) {
         this.gson = gson;
         this.cityRepository = cityRepository;
+        this.httpRequestService = httpRequestService;
     }
 
     @Override
@@ -50,17 +56,7 @@ public class LocalizationServiceImpl implements LocalizationService {
 
     @Override
     public List<City> getCities(String cityName, String country, Integer size) {
-        log.debug("Creating web client");
-        WebClient webClient = WebClient.create(LOCALIZATION_API);
-
-        log.debug("Sending request");
-        String responseJson = webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/v1/search").queryParams(prepareQueryParams(cityName, country, size, language)).build())
-                .retrieve()
-                .bodyToMono(String.class)
-                .block();
-
-        log.debug("Parsing response");
+        String responseJson = httpRequestService.sendRequest(LOCALIZATION_API, LOCALIZATION_PATH, prepareQueryParams(cityName, country, size, language));
         return parseResponse(responseJson);
     }
 
@@ -97,11 +93,13 @@ public class LocalizationServiceImpl implements LocalizationService {
     }
 
     private List<City> parseResponse(String responseJson) {
+        log.debug("Parsing response");
         JsonObject jsonObject = gson.fromJson(responseJson, JsonObject.class);
         JsonArray resultsArray = jsonObject.getAsJsonArray("results");
         List<City> results = gson.fromJson(resultsArray, new TypeToken<List<City>>() {
         }.getType());
         if (results == null || results.isEmpty()) {
+            log.error("Not found any cities");
             throw new NullPointerException("Not found any cities");
         }
         return results;

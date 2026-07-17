@@ -31,6 +31,7 @@ The following endpoints are accessible without authentication:
 - `/health/**`
 - `/localization-db/ping`
 - `/user/ping`
+- `/routing/ping`
 
 ### Endpoints Requiring Authorization
 
@@ -39,12 +40,13 @@ To access the remaining endpoints, you need to:
 2. Obtain a JWT token (`/auth/token`).
 3. Include the token in the `Authorization: Bearer <token>` header with every request.
 
-**Note:** the `localization-db`, `user` controllers only expose `/ping` and `auth` expose `/ping`,`/user`,`/token` publicly — all other endpoints in these controllers require authorization:
+**Note:** the `localization-db`, `user`,`routing` controllers only expose `/ping` and `auth` expose `/ping`,`/user`,`/token` publicly — all other endpoints in these controllers require authorization:
 
 - `/localization-db/**`
 - `/user/**`
 - `/auth/**`
-- 
+- `/routing/**`
+
 Additionally, some endpoints require a specific role:
 
 - `/auth/user/**` — requires `ROLE_USER`

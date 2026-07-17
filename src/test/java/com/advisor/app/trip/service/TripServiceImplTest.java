@@ -1,6 +1,7 @@
 package com.advisor.app.trip.service;
 
 import com.advisor.app.geo.model.TripAdvice;
+import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.geo.service.TripAdvisorService;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationService;

@@ -3,21 +3,17 @@ package com.advisor.app.geo.controller;
 import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.geo.service.TripAdvisorService;
-import io.swagger.v3.oas.annotations.Parameter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
+import static java.util.Collections.emptyList;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -42,8 +38,8 @@ class TripAdvisorControllerTest {
         //given
         //when
         mockMvc.perform(
-                get(URL+"/ping")
-        )
+                        get(URL + "/ping")
+                )
                 .andExpect(status().isOk())
                 .andExpect(content().string("Trip Advisor controller is ready for use"));
         //then
@@ -70,7 +66,7 @@ class TripAdvisorControllerTest {
     void getAdvicesShouldThrowNotFound() throws Exception {
         //given
         //when
-        when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new NullPointerException());
+        when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(emptyList());
         mockMvc.perform(
                         get(URL + "/custom")
                                 .param("categories", "catering.restaurant")
@@ -101,10 +97,27 @@ class TripAdvisorControllerTest {
     }
 
     @Test
+    void getBadWeatherAdvicesShouldReturn400WhenException() throws Exception {
+        //given
+        //when
+        when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new RuntimeException("Issue occurred"));
+        mockMvc.perform(
+                        get(URL + "/bad-conditions")
+                                .param("lat", "21.0122")
+                                .param("lon", "52.2297")
+                                .param("radius", "1000")
+                                .param("size", "1")
+                                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Issue occurred"));
+        //then;
+    }
+
+    @Test
     void getBadWeatherAdvicesShouldThrowException() throws Exception {
         //given
         //when
-        when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new NullPointerException());
+        when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(emptyList());
         mockMvc.perform(
                         get(URL + "/bad-conditions")
                                 .param("lat", "0")
@@ -114,6 +127,23 @@ class TripAdvisorControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string("Not found any trip advices for city with lat {0.0} and lon {0.0} in radius {1}"));
+        //then;
+    }
+
+    @Test
+    void getBadWeatherAdvicesShouldReturn400WhenCodeThrowException() throws Exception {
+        //given
+        //when
+        when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new RuntimeException("Issue occurred"));
+        mockMvc.perform(
+                        get(URL + "/bad-conditions")
+                                .param("lat", "0")
+                                .param("lon", "0")
+                                .param("radius", "1")
+                                .param("size", "1")
+                                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Issue occurred"));
         //then;
     }
 

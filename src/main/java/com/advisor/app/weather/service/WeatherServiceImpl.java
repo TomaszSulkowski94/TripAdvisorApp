@@ -1,5 +1,6 @@
 package com.advisor.app.weather.service;
 
+import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationService;
 import com.advisor.app.weather.model.CurrentWeather;
@@ -9,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 
+import static com.advisor.app.geo.utils.GeoUtils.validateApiKey;
 import static java.util.concurrent.Executors.newFixedThreadPool;
 import static org.apache.logging.log4j.util.Strings.isBlank;
 
@@ -27,6 +28,8 @@ public class WeatherServiceImpl implements WeatherService {
 
 
     private static final String WEATHER_API = "https://api.openweathermap.org";
+    private static final String CURRENT_WEATHER_PATH = "/data/2.5/weather";
+    private static final String FORECAST_WEATHER_PATH = "/data/2.5/forecast";
     @Value("${language}")
     private String language;
     @Value("${weather.unit}")
@@ -37,28 +40,20 @@ public class WeatherServiceImpl implements WeatherService {
     private final CurrentWeatherDeserializer currentWeatherDeserializer;
     private final LocalizationService localizationService;
     private final ForecastWeatherDeserializer forecastWeatherDeserializer;
+    private final HttpRequestService httpRequestService;
 
     @Autowired
-    public WeatherServiceImpl(CurrentWeatherDeserializer currentWeatherDeserializer, LocalizationService localizationService, ForecastWeatherDeserializer forecastWeatherDeserializer) {
+    public WeatherServiceImpl(CurrentWeatherDeserializer currentWeatherDeserializer, LocalizationService localizationService, ForecastWeatherDeserializer forecastWeatherDeserializer, HttpRequestService httpRequestService) {
         this.currentWeatherDeserializer = currentWeatherDeserializer;
         this.localizationService = localizationService;
         this.forecastWeatherDeserializer = forecastWeatherDeserializer;
+        this.httpRequestService = httpRequestService;
     }
 
     @Override
     public CurrentWeather getCurrentWeatherForLocalization(String lat, String lon) {
         log.info("Getting weather for location with latitude {} and longitude {}", lat, lon);
-        log.debug("Creating web client");
-        WebClient webClient = WebClient.create(WEATHER_API);
-
-        log.debug("Sending request");
-        String responseJson = webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/data/2.5/weather").queryParams(prepareQueryParamsForCurrentWeather(lat, lon)).build())
-                .retrieve()
-                .bodyToMono(String.class)
-                .block();
-
-        log.debug("Parsing response");
+        String responseJson = httpRequestService.sendRequest(WEATHER_API, CURRENT_WEATHER_PATH, prepareQueryParamsForCurrentWeather(lat, lon));
         return currentWeatherDeserializer.deserialize(responseJson);
     }
 
@@ -100,17 +95,7 @@ public class WeatherServiceImpl implements WeatherService {
     @Override
     public List<ForecastWeather> getForecastForLocalization(String lat, String lon) {
         log.info("Getting forecast weather for location with latitude {} and longitude {}", lat, lon);
-        log.debug("Creating web client");
-        WebClient webClient = WebClient.create(WEATHER_API);
-
-        log.debug("Sending request");
-        String responseJson = webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/data/2.5/forecast").queryParams(prepareQueryParamsForForecast(lat, lon)).build())
-                .retrieve()
-                .bodyToMono(String.class)
-                .block();
-
-        log.debug("Parsing response");
+        String responseJson = httpRequestService.sendRequest(WEATHER_API, FORECAST_WEATHER_PATH, prepareQueryParamsForForecast(lat, lon));
         return forecastWeatherDeserializer.deserialize(responseJson);
     }
 
@@ -131,13 +116,4 @@ public class WeatherServiceImpl implements WeatherService {
         queryParams.put("appid", validateApiKey(apiKey));
         return MultiValueMap.fromSingleValue(queryParams);
     }
-
-    private String validateApiKey(String apiKey) {
-        if (isBlank(apiKey)) {
-            throw new NullPointerException("Api key is empty. Please provide correct weather api key");
-        }
-        return apiKey;
-    }
-
-
 }

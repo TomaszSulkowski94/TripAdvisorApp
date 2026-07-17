@@ -40,7 +40,7 @@ public class TripAdvisorController {
     })
     //localhost:8080/advices/ping
     @GetMapping("/ping")
-    public ResponseEntity<String> pingController(){
+    public ResponseEntity<String> pingController() {
         return ResponseEntity.ok("Trip Advisor controller is ready for use");
     }
 
@@ -118,9 +118,12 @@ public class TripAdvisorController {
     ) {
         try {
             List<TripAdvice> advices = tripAdvisorService.getCustomAdvices(categories, lat, lon, radius, size);
+            if (advices.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
+            }
             return ResponseEntity.ok(advices);
-        } catch (NullPointerException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
 
@@ -199,9 +202,12 @@ public class TripAdvisorController {
     ) {
         try {
             List<TripAdvice> advices = tripAdvisorService.getBadWeatherAdvices(lat, lon, radius, size);
+            if (advices.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
+            }
             return ResponseEntity.ok(advices);
-        } catch (NullPointerException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
 
@@ -279,6 +285,9 @@ public class TripAdvisorController {
     ) {
         try {
             List<TripAdvice> advices = tripAdvisorService.getGoodWeatherAdvices(lat, lon, radius, size);
+            if (advices.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
+            }
             return ResponseEntity.ok(advices);
         } catch (NullPointerException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));

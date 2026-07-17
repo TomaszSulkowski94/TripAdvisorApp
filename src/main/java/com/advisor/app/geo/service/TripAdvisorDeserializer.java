@@ -6,11 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.advisor.app.geo.model.TripAdvice;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 @NoArgsConstructor
 public class TripAdvisorDeserializer {
@@ -76,7 +78,7 @@ public class TripAdvisorDeserializer {
         }
 
         if (results.isEmpty()) {
-            throw new NullPointerException("Not found any trip advices");
+            log.warn("Not found any trip advices");
         }
 
         return results;

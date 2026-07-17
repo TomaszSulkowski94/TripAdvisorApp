@@ -46,6 +46,12 @@ public class SecurityConfig {
                         .requestMatchers("/health/**").permitAll()
                         .requestMatchers("/localization-db/ping").permitAll()
                         .requestMatchers("/user/ping").permitAll()
+                        .requestMatchers("/routing/ping").permitAll()
+
+                        //Required for swagger
+                        .requestMatchers("/swagger-ui/**").permitAll()
+                        .requestMatchers("/swagger-ui.html").permitAll()
+                        .requestMatchers("/v3/api-docs/**").permitAll()
 
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
