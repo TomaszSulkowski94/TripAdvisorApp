@@ -1,6 +1,7 @@
 package com.advisor.app.localization.service;
 
 import com.advisor.app.geo.service.HttpRequestService;
+import com.advisor.app.localization.exception.LocalizationException;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
@@ -100,7 +101,7 @@ public class LocalizationServiceImpl implements LocalizationService {
         }.getType());
         if (results == null || results.isEmpty()) {
             log.error("Not found any cities");
-            throw new NullPointerException("Not found any cities");
+            throw new LocalizationException("Not found any cities");
         }
         return results;
     }

@@ -1,5 +1,6 @@
 package com.advisor.app.geo.service;
 
+import com.advisor.app.geo.exception.RoutingException;
 import com.advisor.app.geo.model.Route;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
@@ -67,7 +68,7 @@ public class RoutingServiceImpl implements RoutingService {
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         } catch (Exception e) {
             log.error(e.getMessage());
-            throw new RuntimeException(e.getMessage());
+            throw new RoutingException(e.getMessage());
         }
         return tripAdvices.stream().distinct().toList();
     }
@@ -92,7 +93,7 @@ public class RoutingServiceImpl implements RoutingService {
 
     private List<Route.Point> getGeoPoints(List<City> wayPoints) {
         if (wayPoints.size() < 2) {
-            throw new RuntimeException("Waypoint list must have two points");
+            throw new RoutingException("Waypoint list must have two points");
         }
         log.info("Getting geo points between start city {} and destination city {}", wayPoints.get(0), wayPoints.get(1));
         String response = httpRequestService.sendRequest(GEO_API, ROUTING_PATH, prepareQueryParams(wayPoints));
@@ -104,7 +105,7 @@ public class RoutingServiceImpl implements RoutingService {
         log.info("Parsing response");
         Route route = new Gson().fromJson(responseJson, Route.class);
         if (isNull(route) || route.getResultsList().isEmpty() || isNull(route.getResultsList().getFirst()) || route.getResultsList().getFirst().getGeometryList().isEmpty() || isNull(route.getResultsList().getFirst().getGeometryList().getFirst())) {
-            throw new RuntimeException("Error during parsing the object");
+            throw new RoutingException("Error during parsing the object");
         }
         return route.getResultsList().getFirst().getGeometryList().getFirst();
     }

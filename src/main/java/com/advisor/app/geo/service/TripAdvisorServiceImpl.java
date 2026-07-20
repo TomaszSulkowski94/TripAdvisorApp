@@ -1,5 +1,6 @@
 package com.advisor.app.geo.service;
 
+import com.advisor.app.geo.exception.TripException;
 import com.advisor.app.geo.model.TripAdvice;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +73,7 @@ public class TripAdvisorServiceImpl implements TripAdvisorService {
 
     private MultiValueMap<String, String> prepareQueryParams(String categories, double lat, double lon, int radius, int size) {
         if (isBlank(categories)) {
-            throw new NullPointerException("Categories should not be blank");
+            throw new TripException("Categories should not be blank");
         }
 
         Map<String, String> queryParams = new HashMap<>();

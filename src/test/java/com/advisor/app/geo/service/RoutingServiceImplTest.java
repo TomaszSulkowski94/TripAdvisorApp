@@ -1,5 +1,7 @@
 package com.advisor.app.geo.service;
 
+import com.advisor.app.geo.exception.RoutingException;
+import com.advisor.app.geo.model.Route;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationService;
@@ -13,8 +15,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 
+import static java.util.concurrent.Executors.newFixedThreadPool;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
@@ -41,6 +48,80 @@ class RoutingServiceImplTest {
 
     @Test
     void getAdvicesForCities() {
+    }
+
+
+    private List<TripAdvice> getAdvices(List<Route.Point> filteredPoints, String categories) {
+        List<TripAdvice> tripAdvices = Collections.synchronizedList(new ArrayList<>());
+        try (ExecutorService executor = newFixedThreadPool(10)) {
+            List<CompletableFuture<Void>> futures = filteredPoints.stream()
+                    .map(point -> CompletableFuture.supplyAsync(() -> {
+                                log.debug("Thread {} - sending request for advice: longitude {} and latitude {}",
+                                        Thread.currentThread().getName(), point.getLongitude(), point.getLatitude());
+                                return tripAdvisorService.getCustomAdvices(categories, point.getLatitude(), point.getLongitude(), 1000, 10);
+                            }, executor)
+                            .thenAccept(response -> {
+                                log.debug("Received response {} in thread {}", response, Thread.currentThread().getName());
+                                tripAdvices.addAll(response);
+                            }))
+                    .toList();
+
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new RoutingException(e.getMessage());
+        }
+        return tripAdvices.stream().distinct().toList();
+    }
+
+    @Test
+    void getCustomAdviceShouldReturnShouldThrowException() {
+        //given
+        String country = "Poland";
+        String categories = "tourism";
+        City katowice = new City("Katowice", 50.26064, 19.02754, "Europe/Warsaw", "Polska", "PL", "Województwo śląskie");
+        City gliwice = new City("Gliwice", 50.29761, 18.67788, "Europe/Warsaw", "Polska", "PL", "Województwo śląskie");
+        String responseJson = """
+                {
+                    "results": [
+                        {
+                            "geometry": [
+                                [
+                                    { "lon": 19.02754, "lat": 50.26064 },
+                                    { "lon": 18.67788, "lat": 50.29761 }
+                                ]
+                            ],
+                            "time": 542.3,
+                            "units": "meters",
+                            "distance": 3218.7
+                        }
+                    ]
+                }
+                """;
+        //when
+        when(localizationService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
+        when(localizationService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(responseJson);
+        when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new NullPointerException("Not found advices"));
+        //then
+        assertThrows(RoutingException.class, () -> routingService.getAdvicesForCities(katowice.getName(), gliwice.getName(), country, categories));
+    }
+
+
+    @Test
+    void getCustomAdviceShouldThrownExceptionWithEmptyListOfStartAndEndpoint() {
+        //given
+        String country = "Poland";
+        String categories = "tourism";
+        City katowice = new City("Katowice", 50.26064, 19.02754, "Europe/Warsaw", "Polska", "PL", "Województwo śląskie");
+        City gliwice = new City("Gliwice", 50.29761, 18.67788, "Europe/Warsaw", "Polska", "PL", "Województwo śląskie");
+
+        //when
+        when(localizationService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
+        when(localizationService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
+        when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn("{\"results\": []}");
+        //then
+        assertThrows(RoutingException.class, () -> routingService.getAdvicesForCities(katowice.getName(), gliwice.getName(), country, categories));
     }
 
 

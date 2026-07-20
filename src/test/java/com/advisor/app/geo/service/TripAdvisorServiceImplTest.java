@@ -1,5 +1,6 @@
 package com.advisor.app.geo.service;
 
+import com.advisor.app.geo.exception.TripException;
 import com.advisor.app.geo.model.TripAdvice;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +52,7 @@ class TripAdvisorServiceImplTest {
         //given
         //when
         //then
-        assertThrows(NullPointerException.class, () -> tripAdvisorService.getCustomAdvices("", 52.2297, 21.0122, 2000, 2));
+        assertThrows(TripException.class, () -> tripAdvisorService.getCustomAdvices("", 52.2297, 21.0122, 2000, 2));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.advisor.app.localization.service;
 
 import com.advisor.app.geo.service.HttpRequestService;
+import com.advisor.app.localization.exception.LocalizationException;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
@@ -315,7 +316,7 @@ class LocalizationServiceImplTest {
         }.getType())).thenReturn(emptyList());
         //when
         when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn("{\"results\":[]}");
-        assertThrows(NullPointerException.class, () -> new LocalizationServiceImpl(mockedJson, cityRepository, httpRequestService).getCities("Warszawa", "Polska}", null));
+        assertThrows(LocalizationException.class, () -> new LocalizationServiceImpl(mockedJson, cityRepository, httpRequestService).getCities("Warszawa", "Polska}", null));
         //then
     }
 
