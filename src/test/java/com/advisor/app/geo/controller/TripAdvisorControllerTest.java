@@ -1,6 +1,7 @@
 package com.advisor.app.geo.controller;
 
 import com.advisor.app.auth.filter.JwtAuthFilter;
+import com.advisor.app.geo.exception.TripException;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.geo.service.TripAdvisorService;
 import org.junit.jupiter.api.Test;
@@ -97,7 +98,7 @@ class TripAdvisorControllerTest {
     }
 
     @Test
-    void getBadWeatherAdvicesShouldReturn400WhenException() throws Exception {
+    void getBadWeatherAdvicesShouldReturn500WhenException() throws Exception {
         //given
         //when
         when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new RuntimeException("Issue occurred"));
@@ -108,8 +109,8 @@ class TripAdvisorControllerTest {
                                 .param("radius", "1000")
                                 .param("size", "1")
                                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Issue occurred"));
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Issue occurred\",\"instance\":\"/advices/bad-conditions\"}"));
         //then;
     }
 
@@ -142,8 +143,8 @@ class TripAdvisorControllerTest {
                                 .param("radius", "1")
                                 .param("size", "1")
                                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Issue occurred"));
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Issue occurred\",\"instance\":\"/advices/bad-conditions\"}"));
         //then;
     }
 
@@ -168,7 +169,7 @@ class TripAdvisorControllerTest {
     void getGoodWeatherAdvicesShouldThrowNotFound() throws Exception {
         //given
         //when
-        when(tripAdvisorService.getGoodWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new NullPointerException());
+        when(tripAdvisorService.getGoodWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(emptyList());
         mockMvc.perform(
                         get(URL + "/good-conditions")
                                 .param("lat", "21.0122")

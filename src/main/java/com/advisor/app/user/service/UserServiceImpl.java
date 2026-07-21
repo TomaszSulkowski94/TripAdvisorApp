@@ -1,9 +1,10 @@
 package com.advisor.app.user.service;
 
-import com.advisor.app.localization.model.CityEntity;
-import com.advisor.app.localization.model.CityDto;
-import com.advisor.app.localization.model.CityRepository;
 import com.advisor.app.auth.model.User;
+import com.advisor.app.localization.exception.CityNotFoundException;
+import com.advisor.app.localization.model.CityDto;
+import com.advisor.app.localization.model.CityEntity;
+import com.advisor.app.localization.model.CityRepository;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.model.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -69,7 +70,7 @@ public class UserServiceImpl implements UserService {
     public UserDto addNewCityToFavouritePlaces(Long userId, Long cityId) {
         User userById = getUserById(userId);
         List<CityEntity> favouritePlaces = userById.getFavouritePlaces();
-        CityEntity cityEntityToAdd = cityRepository.findById(cityId).get();
+        CityEntity cityEntityToAdd = cityRepository.findById(cityId).orElseThrow(() -> new CityNotFoundException(cityId));
         favouritePlaces.add(cityEntityToAdd);
         userById.setFavouritePlaces(favouritePlaces);
         return userRepository.save(userById).mapToDto();

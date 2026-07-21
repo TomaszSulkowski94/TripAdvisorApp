@@ -1,5 +1,6 @@
 package com.advisor.app.geo.service;
 
+import com.advisor.app.geo.exception.TripException;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

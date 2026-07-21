@@ -111,10 +111,11 @@ public class AuthControllerIntegrationTest {
         String url = LOCALHOST + port + AUTH_PATH + "/token";
         //when
         HttpEntity<AuthRequest> requestPostEntity = new HttpEntity<>(new AuthRequest("notExistUser", "123"));
-        ResponseEntity<String> exchange = restTemplate.exchange(url, HttpMethod.POST, requestPostEntity, String.class);
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestPostEntity, String.class);
         //then
-        assertTrue(exchange.getStatusCode().isSameCodeAs(HttpStatusCode.valueOf(400)));
-        assertEquals("Bad credentials", exchange.getBody());
+        System.out.println(response.getStatusCode());
+        assertTrue(response.getStatusCode().isSameCodeAs(HttpStatusCode.valueOf(401)));
+        assertEquals("{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Bad credentials\",\"instance\":\"/auth/token\"}", response.getBody());
     }
 
     @Test

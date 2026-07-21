@@ -79,11 +79,7 @@ public class UserController {
     //    localhost:8080/user/users
     @GetMapping("/users")
     public ResponseEntity<?> getUsers() {
-        try {
-            return ResponseEntity.ok(userService.getUsers());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.getUsers());
     }
 
 
@@ -121,11 +117,7 @@ public class UserController {
             @Parameter(description = "ID of the user", example = "2", required = true) @RequestParam Long userId
 
     ) {
-        try {
-            return ResponseEntity.ok(userService.getUserDtoById(userId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.getUserDtoById(userId));
     }
 
     @Operation(
@@ -162,11 +154,7 @@ public class UserController {
             @Parameter(description = "ID of the user", example = "2", required = true) @PathVariable Long userId,
             @Parameter(description = "ID of the city to remove", example = "1", required = true) @PathVariable Long cityId
     ) {
-        try {
-            return ResponseEntity.ok(userService.removeFavouritePlaceFromUser(userId, cityId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.removeFavouritePlaceFromUser(userId, cityId));
     }
 
     @Operation(
@@ -202,11 +190,7 @@ public class UserController {
     public ResponseEntity<?> removeCitiesFromUser(
             @Parameter(description = "ID of the user", example = "2", required = true) @PathVariable Long userId
     ) {
-        try {
-            return ResponseEntity.ok(userService.removeFavouritePlaces(userId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.removeFavouritePlaces(userId));
     }
 
     @Operation(
@@ -259,11 +243,7 @@ public class UserController {
     public ResponseEntity<?> getFavouritesCitiesForUser(
             @Parameter(description = "ID of the user", example = "2", required = true) @RequestParam Long userId
     ) {
-        try {
-            return ResponseEntity.ok(userService.getFavouriteCities(userId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.getFavouriteCities(userId));
     }
 
     @Operation(
@@ -311,11 +291,7 @@ public class UserController {
             @Parameter(description = "ID of the user", example = "2", required = true) @PathVariable Long userId,
             @Parameter(description = "ID of the city to add", example = "2", required = true) @PathVariable Long cityId
     ) {
-        try {
-            return ResponseEntity.ok(userService.addNewCityToFavouritePlaces(userId, cityId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.addNewCityToFavouritePlaces(userId, cityId));
     }
 
 }

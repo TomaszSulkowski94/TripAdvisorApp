@@ -116,15 +116,11 @@ public class TripAdvisorController {
             @Parameter(example = "1000", description = "Radius for search for longtitude and latitude") @RequestParam(required = false) int radius,
             @Parameter(example = "2", description = "Number of advices") @RequestParam(required = false) int size
     ) {
-        try {
-            List<TripAdvice> advices = tripAdvisorService.getCustomAdvices(categories, lat, lon, radius, size);
-            if (advices.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
-            }
-            return ResponseEntity.ok(advices);
-        } catch (Exception ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+        List<TripAdvice> advices = tripAdvisorService.getCustomAdvices(categories, lat, lon, radius, size);
+        if (advices.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
         }
+        return ResponseEntity.ok(advices);
     }
 
     @Operation(
@@ -200,15 +196,11 @@ public class TripAdvisorController {
             @Parameter(example = "1000", description = "Radius for search for longtitude and latitude") @RequestParam(required = false) int radius,
             @Parameter(example = "2", description = "Number of advices") @RequestParam(required = false) int size
     ) {
-        try {
-            List<TripAdvice> advices = tripAdvisorService.getBadWeatherAdvices(lat, lon, radius, size);
-            if (advices.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
-            }
-            return ResponseEntity.ok(advices);
-        } catch (Exception ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+        List<TripAdvice> advices = tripAdvisorService.getBadWeatherAdvices(lat, lon, radius, size);
+        if (advices.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
         }
+        return ResponseEntity.ok(advices);
     }
 
     @Operation(
@@ -283,14 +275,10 @@ public class TripAdvisorController {
             @Parameter(example = "1000", description = "Radius for search for longtitude and latitude") @RequestParam(required = false) int radius,
             @Parameter(example = "2", description = "Number of advices") @RequestParam(required = false) int size
     ) {
-        try {
-            List<TripAdvice> advices = tripAdvisorService.getGoodWeatherAdvices(lat, lon, radius, size);
-            if (advices.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
-            }
-            return ResponseEntity.ok(advices);
-        } catch (NullPointerException ex) {
+        List<TripAdvice> advices = tripAdvisorService.getGoodWeatherAdvices(lat, lon, radius, size);
+        if (advices.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found any trip advices for city with lat {%s} and lon {%s} in radius {%s}".formatted(lat, lon, radius));
         }
+        return ResponseEntity.ok(advices);
     }
 }

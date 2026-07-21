@@ -112,10 +112,6 @@ public class RoutingController {
             @Parameter(example = "Polska", description = "Country of cities", required = true) @RequestParam String country,
             @Parameter(example = "tourism", description = "Comma separated categories", required = true) @RequestParam String categories
     ) {
-        try {
-            return ResponseEntity.ok(routingService.getAdvicesForCities(startCity, destinationCity, country, categories));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(routingService.getAdvicesForCities(startCity, destinationCity, country, categories));
     }
 }

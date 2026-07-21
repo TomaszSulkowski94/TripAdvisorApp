@@ -152,7 +152,7 @@ class AuthControllerTest {
                         .content(authRequestAsString)
                 )
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not provided correct credentials"));
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Not provided correct credentials\",\"instance\":\"/auth/token\"}"));
         //then
     }
 
@@ -182,8 +182,8 @@ class AuthControllerTest {
                         delete(URL+"/user")
                                 .queryParam("username", username)
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with username {johndoe@example.com}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with username {johndoe@example.com}\",\"instance\":\"/auth/user\"}"));
         //then
     }
 }

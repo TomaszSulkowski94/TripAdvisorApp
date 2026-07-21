@@ -2,6 +2,8 @@ package com.advisor.app.localization.model;
 
 import com.advisor.app.auth.model.User;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
@@ -25,6 +27,7 @@ public class CityEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Name is required")
     @Column(nullable = false)
     private String name;
 
@@ -34,12 +37,15 @@ public class CityEntity {
     @Column(nullable = false)
     private double longitude;
 
+    @NotBlank(message = "Timezone is requited")
     @Column(nullable = false)
     private String timezone;
 
+    @NotBlank(message = "country is requited")
     @Column(nullable = false)
     private String country;
 
+    @NotBlank(message = "Country code is requited")
     @Column(name = "country_code", nullable = false, length = 10)
     private String countryCode;
 

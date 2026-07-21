@@ -3,6 +3,7 @@ package com.advisor.app.auth.model;
 import com.advisor.app.localization.model.CityEntity;
 import com.advisor.app.user.model.UserDto;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.util.List;
@@ -20,9 +21,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Username is required")
     @Column(nullable = false, unique = true)
     private String username;
 
+    @NotBlank(message = "Email is required")
     @Column(nullable = false, unique = true)
     private String email;
 

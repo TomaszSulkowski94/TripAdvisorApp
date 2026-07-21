@@ -95,12 +95,8 @@ public class AuthController {
             )
             @RequestBody User user
     ) {
-        try {
             userInfoService.addUser(user);
             return ResponseEntity.status(HttpStatus.CREATED).build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
     }
 
 
@@ -141,7 +137,6 @@ public class AuthController {
             )
             @RequestBody AuthRequest authRequest
     ) {
-        try {
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword());
             Authentication authentication = authenticationManager.authenticate(authenticationToken);
             if (authentication.isAuthenticated()) {
@@ -149,9 +144,6 @@ public class AuthController {
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
             }
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
     }
 
 
@@ -179,10 +171,6 @@ public class AuthController {
     public ResponseEntity<?> removeUser(
             @RequestParam String username
     ) {
-        try {
-            return ResponseEntity.ok(userInfoService.removeUserByName(username));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userInfoService.removeUserByName(username));
     }
 }

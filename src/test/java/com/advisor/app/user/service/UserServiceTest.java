@@ -1,5 +1,6 @@
 package com.advisor.app.user.service;
 
+import com.advisor.app.localization.exception.CityNotFoundException;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
 import com.advisor.app.localization.model.CityRepository;
@@ -168,7 +169,7 @@ class UserServiceTest {
         when(cityRepository.findById(99L)).thenReturn(Optional.empty());
         // then
         assertThatThrownBy(() -> userService.addNewCityToFavouritePlaces(1L, 99L))
-                .isInstanceOf(NoSuchElementException.class);
+                .isInstanceOf(CityNotFoundException.class);
     }
 
     @Test

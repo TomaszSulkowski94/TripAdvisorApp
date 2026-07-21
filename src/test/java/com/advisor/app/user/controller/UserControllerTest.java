@@ -1,6 +1,7 @@
 package com.advisor.app.user.controller;
 
 import com.advisor.app.auth.filter.JwtAuthFilter;
+import com.advisor.app.localization.exception.CityNotFoundException;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.user.model.UserDto;
 import com.advisor.app.user.service.UserService;
@@ -82,8 +83,9 @@ class UserControllerTest {
         when(userService.getUsers()).thenThrow(new RuntimeException("Database error"));
 
         mockMvc.perform(get(URL + "/users"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Database error"));
+                .andExpect(status().is5xxServerError())
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Database error\",\"instance\":\"/user/users\"}"));
     }
 
     @Test
@@ -102,8 +104,8 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
         mockMvc.perform(get(URL).queryParam("userId", "99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with id {99}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user\"}"));
     }
 
     @Test
@@ -128,8 +130,8 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found city with id {99} associated to user {1}"));
 
         mockMvc.perform(put(URL + "/remove-favourite-cities/1/99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found city with id {99} associated to user {1}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found city with id {99} associated to user {1}\",\"instance\":\"/user/remove-favourite-cities/1/99\"}"));
     }
 
     @Test
@@ -138,8 +140,8 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
         mockMvc.perform(put(URL + "/remove-favourite-cities/99/1"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with id {99}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user/remove-favourite-cities/99/1\"}"));
     }
 
     @Test
@@ -162,8 +164,8 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
         mockMvc.perform(put(URL + "/remove-favourite-cities/99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with id {99}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user/remove-favourite-cities/99\"}"));
     }
 
     @Test
@@ -190,8 +192,8 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
         mockMvc.perform(get(URL + "/cities").queryParam("userId", "99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with id {99}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user/cities\"}"));
     }
 
     @Test
@@ -209,17 +211,17 @@ class UserControllerTest {
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
         mockMvc.perform(put(URL + "/add-city-to-favourite/99/1"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found user with id {99}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user/add-city-to-favourite/99/1\"}"));
     }
 
     @Test
     void addCityToFavouritesShouldReturnBadRequestWhenCityNotFound() throws Exception {
         when(userService.addNewCityToFavouritePlaces(1L, 99L))
-                .thenThrow(new NoSuchElementException("No value present"));
+                .thenThrow(new CityNotFoundException(99L));
 
         mockMvc.perform(put(URL + "/add-city-to-favourite/1/99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("No value present"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"City not found with id: 99\",\"instance\":\"/user/add-city-to-favourite/1/99\"}"));
     }
 }
