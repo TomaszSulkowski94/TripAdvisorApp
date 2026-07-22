@@ -2,7 +2,7 @@ package com.advisor.app.localization.controller;
 
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationDbService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,11 +22,11 @@ import java.net.URI;
 @Tag(name = "Localization DB", description = "Localization endpoints responsible for saving to DB")
 public class LocalizationDBController {
 
-    private final LocalizationService localizationService;
+    private final LocalizationDbService localizationDbService;
 
     @Autowired
-    public LocalizationDBController(LocalizationService localizationService) {
-        this.localizationService = localizationService;
+    public LocalizationDBController(LocalizationDbService localizationDbService) {
+        this.localizationDbService = localizationDbService;
     }
 
     @Operation(
@@ -97,7 +97,7 @@ public class LocalizationDBController {
 // localhost:8080/localization-db/cities
     @GetMapping("/cities")
     public ResponseEntity<?> getCitiesFromDB() {
-        return ResponseEntity.ok(localizationService.getAllCitiesFromDB());
+        return ResponseEntity.ok(localizationDbService.getAllCitiesFromDB());
     }
 
     @Operation(
@@ -140,7 +140,7 @@ public class LocalizationDBController {
             @Parameter(description = "ID of the city", example = "5", required = true) @RequestParam Long cityId
     ) {
         try {
-            return ResponseEntity.ok(localizationService.getCityFromDb(cityId));
+            return ResponseEntity.ok(localizationDbService.getCityFromDb(cityId));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -173,23 +173,23 @@ public class LocalizationDBController {
                             mediaType = "application/json",
                             examples = @ExampleObject(
                                     value = """
-                                        {
-                                            "name": "Tokyo",
-                                            "latitude": 35.6762,
-                                            "longitude": 139.6503,
-                                            "timezone": "Asia/Tokyo",
-                                            "country": "Japan",
-                                            "countryCode": "JP",
-                                            "district": "Kanto"
-                                        }
-                                        """
+                                            {
+                                                "name": "Tokyo",
+                                                "latitude": 35.6762,
+                                                "longitude": 139.6503,
+                                                "timezone": "Asia/Tokyo",
+                                                "country": "Japan",
+                                                "countryCode": "JP",
+                                                "district": "Kanto"
+                                            }
+                                            """
                             )
                     )
             )
             @RequestBody CityDto cityDto
     ) {
         try {
-            CityEntity cityEntity = localizationService.saveCityToDB(cityDto);
+            CityEntity cityEntity = localizationDbService.saveCityToDB(cityDto);
             return ResponseEntity.created(URI.create("/city/" + cityEntity.getId())).build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -225,7 +225,7 @@ public class LocalizationDBController {
             @Parameter(description = "ID of the city to delete", example = "13", required = true) @RequestParam Long cityId
     ) {
         try {
-            localizationService.removeCityFromDb(cityId);
+            localizationDbService.removeCityFromDb(cityId);
             return ResponseEntity.ok("Successfully removed city with id {%d} from DB".formatted(cityId));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());

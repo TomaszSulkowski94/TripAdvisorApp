@@ -2,7 +2,7 @@ package com.advisor.app.localization.controller;
 
 import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -31,7 +31,7 @@ class LocalizationControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private LocalizationService localizationService;
+    private LocalizationApiService localizationApiService;
 
     @MockitoBean
     private JwtAuthFilter jwtAuthFilter;
@@ -54,7 +54,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), any())).thenReturn(sampleCity);
+        when(localizationApiService.getCity(anyString(), any())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -69,7 +69,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
+        when(localizationApiService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -85,7 +85,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
+        when(localizationApiService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -102,7 +102,7 @@ class LocalizationControllerTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         String expectedResult = "{\"name\":\"Warszawa\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}";
-        when(localizationService.getCity(anyString(), anyString())).thenReturn(sampleCity);
+        when(localizationApiService.getCity(anyString(), anyString())).thenReturn(sampleCity);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -137,7 +137,7 @@ class LocalizationControllerTest {
     @Test
     void getCityWithIncorrectCityNameShouldFail() throws Exception {
         //given
-        when(localizationService.getCity(anyString(), any())).thenThrow(NullPointerException.class);
+        when(localizationApiService.getCity(anyString(), any())).thenThrow(NullPointerException.class);
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -152,7 +152,7 @@ class LocalizationControllerTest {
     void getCitiesShouldPass() throws Exception {
         //given
         String expectedResult = "[{\"name\":\"SampleCity\",\"latitude\":56.22977,\"longitude\":23.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"},{\"name\":\"SampleCity2\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}]";
-        when(localizationService.getCities(anyString(), any(), any())).thenReturn(prepareSampleCitiesList());
+        when(localizationApiService.getCities(anyString(), any(), any())).thenReturn(prepareSampleCitiesList());
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -166,7 +166,7 @@ class LocalizationControllerTest {
     void getCitiesShouldPassWithCityNameAndCountry() throws Exception {
         //given
         String expectedResult = "[{\"name\":\"SampleCity\",\"latitude\":56.22977,\"longitude\":23.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"},{\"name\":\"SampleCity2\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}]";
-        when(localizationService.getCities(anyString(), anyString(), any())).thenReturn(prepareSampleCitiesList());
+        when(localizationApiService.getCities(anyString(), anyString(), any())).thenReturn(prepareSampleCitiesList());
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -181,7 +181,7 @@ class LocalizationControllerTest {
     void getCitiesShouldPassWithCityNameAndCountryAndSize() throws Exception {
         //given
         String expectedResult = "[{\"name\":\"SampleCity\",\"latitude\":56.22977,\"longitude\":23.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"},{\"name\":\"SampleCity2\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}]";
-        when(localizationService.getCities(anyString(), anyString(), anyInt())).thenReturn(prepareSampleCitiesList());
+        when(localizationApiService.getCities(anyString(), anyString(), anyInt())).thenReturn(prepareSampleCitiesList());
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -197,7 +197,7 @@ class LocalizationControllerTest {
     void getCitiesShouldPassWithCityNameAndCountryAndSizeAndLanguage() throws Exception {
         //given
         String expectedResult = "[{\"name\":\"SampleCity\",\"latitude\":56.22977,\"longitude\":23.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"},{\"name\":\"SampleCity2\",\"latitude\":52.22977,\"longitude\":21.01178,\"timezone\":\"Europe/Warsaw\",\"country\":\"Polska\",\"countryCode\":\"PL\",\"district\":\"Województwo mazowieckie\"}]";
-        when(localizationService.getCities(anyString(), anyString(), anyInt())).thenReturn(prepareSampleCitiesList());
+        when(localizationApiService.getCities(anyString(), anyString(), anyInt())).thenReturn(prepareSampleCitiesList());
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -233,7 +233,7 @@ class LocalizationControllerTest {
     @Test
     void getCitiesWithIncorrectCityNameShouldFail() throws Exception {
         //given
-        when(localizationService.getCities(anyString(), any(), any())).thenThrow(NullPointerException.class);
+        when(localizationApiService.getCities(anyString(), any(), any())).thenThrow(NullPointerException.class);
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -247,7 +247,7 @@ class LocalizationControllerTest {
     void getCurrentLocalization() throws Exception {
         //given
         HttpServletRequest httpServletRequest = Mockito.mock(HttpServletRequest.class);
-        when(localizationService.getCurrentLocalization(any())).thenReturn("192.168.1.1");
+        when(localizationApiService.getCurrentLocalization(any())).thenReturn("192.168.1.1");
         //when
         mockMvc.perform(get(URL + "/current-location"))
                 .andExpect(status().isOk())

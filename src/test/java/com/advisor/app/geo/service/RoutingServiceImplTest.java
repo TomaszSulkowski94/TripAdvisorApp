@@ -4,7 +4,7 @@ import com.advisor.app.geo.exception.RoutingException;
 import com.advisor.app.geo.model.Route;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +40,7 @@ class RoutingServiceImplTest {
     private String apiKey;
 
     @MockitoBean
-    private LocalizationService localizationService;
+    private LocalizationApiService localizationApiService;
     @MockitoBean
     private TripAdvisorService tripAdvisorService;
     @MockitoBean
@@ -99,8 +99,8 @@ class RoutingServiceImplTest {
                 }
                 """;
         //when
-        when(localizationService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
-        when(localizationService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
+        when(localizationApiService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
+        when(localizationApiService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
         when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn(responseJson);
         when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenThrow(new NullPointerException("Not found advices"));
         //then
@@ -117,8 +117,8 @@ class RoutingServiceImplTest {
         City gliwice = new City("Gliwice", 50.29761, 18.67788, "Europe/Warsaw", "Polska", "PL", "Województwo śląskie");
 
         //when
-        when(localizationService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
-        when(localizationService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
+        when(localizationApiService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
+        when(localizationApiService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
         when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn("{\"results\": []}");
         //then
         assertThrows(RoutingException.class, () -> routingService.getAdvicesForCities(katowice.getName(), gliwice.getName(), country, categories));
@@ -129,7 +129,7 @@ class RoutingServiceImplTest {
     void getAdvicesForCitiesShouldFailWithCityNotFound() {
         //given
         //when
-        when(localizationService.getCity(anyString(), anyString())).thenThrow(new NullPointerException("Not found city"));
+        when(localizationApiService.getCity(anyString(), anyString())).thenThrow(new NullPointerException("Not found city"));
         assertThrows(NullPointerException.class, () -> routingService.getAdvicesForCities("CityA", "CityB", "Poland", "Heritage"));
         //then
     }
@@ -139,8 +139,8 @@ class RoutingServiceImplTest {
         //given
         City sampleCity = new City("Warszawa", 52.22977, 21.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
         //when
-        when(localizationService.getCity(eq("Warszawa"), anyString())).thenReturn(sampleCity);
-        when(localizationService.getCity(eq("CityB"), anyString())).thenReturn(null);
+        when(localizationApiService.getCity(eq("Warszawa"), anyString())).thenReturn(sampleCity);
+        when(localizationApiService.getCity(eq("CityB"), anyString())).thenReturn(null);
         //then
         assertThrows(RuntimeException.class, () -> routingService.getAdvicesForCities("Warszawa", "CityB", "Poland", "Heritage"));
     }
@@ -182,8 +182,8 @@ class RoutingServiceImplTest {
                 """;
 
         //when
-        when(localizationService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
-        when(localizationService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
+        when(localizationApiService.getCity(eq("Katowice"), anyString())).thenReturn(katowice);
+        when(localizationApiService.getCity(eq("Gliwice"), anyString())).thenReturn(gliwice);
         when(httpRequestService.sendRequest(anyString(), anyString(), any()))
                 .thenReturn(routingResponseJson);
         when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt()))

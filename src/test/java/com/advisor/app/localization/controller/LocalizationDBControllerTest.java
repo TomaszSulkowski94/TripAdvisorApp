@@ -3,7 +3,7 @@ package com.advisor.app.localization.controller;
 import com.advisor.app.auth.filter.JwtAuthFilter;
 import com.advisor.app.localization.model.CityDto;
 import com.advisor.app.localization.model.CityEntity;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationDbService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ class LocalizationDBControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private LocalizationService localizationService;
+    private LocalizationDbService localizationDbService;
 
     @MockitoBean
     private JwtAuthFilter jwtAuthFilter;
@@ -48,7 +48,7 @@ class LocalizationDBControllerTest {
     @Test
     void getCitiesFromDBShouldPass() throws Exception {
         //given
-        when(localizationService.getAllCitiesFromDB()).thenReturn(prepareReturnList());
+        when(localizationDbService.getAllCitiesFromDB()).thenReturn(prepareReturnList());
         //when
         mockMvc.perform(
                         get(URL + "/cities")
@@ -61,7 +61,7 @@ class LocalizationDBControllerTest {
     @Test
     void getCityByIdShouldPass() throws Exception {
         //given
-        when(localizationService.getCityFromDb(anyLong())).thenReturn(
+        when(localizationDbService.getCityFromDb(anyLong())).thenReturn(
                 new CityEntity(
                         1L,
                         "Warsaw",
@@ -87,7 +87,7 @@ class LocalizationDBControllerTest {
     @Test
     void getCityFromDBShouldReturnBadRequest() throws Exception {
         //given
-        when(localizationService.getCityFromDb(anyLong())).thenThrow(new EntityNotFoundException("Not found city with id {1L}"));
+        when(localizationDbService.getCityFromDb(anyLong())).thenThrow(new EntityNotFoundException("Not found city with id {1L}"));
         //when
         mockMvc.perform(
                         get(URL + "/city")
@@ -103,7 +103,7 @@ class LocalizationDBControllerTest {
         //given
         CityEntity savedEntity = new CityEntity(1L, "Warsaw", 52.2297, 21.0122, "Europe/Warsaw", "Poland", "PL", "Masovian", Collections.emptyList());
 
-        when(localizationService.saveCityToDB(any(CityDto.class))).thenReturn(savedEntity);
+        when(localizationDbService.saveCityToDB(any(CityDto.class))).thenReturn(savedEntity);
 
         //when
         mockMvc.perform(
@@ -129,7 +129,7 @@ class LocalizationDBControllerTest {
     @Test
     void saveCityToDBShouldReturnBadRequest() throws Exception {
         //given
-        when(localizationService.saveCityToDB(any(CityDto.class))).thenThrow(new RuntimeException("Error while saving city"));
+        when(localizationDbService.saveCityToDB(any(CityDto.class))).thenThrow(new RuntimeException("Error while saving city"));
 
         //when
         mockMvc.perform(
@@ -156,7 +156,7 @@ class LocalizationDBControllerTest {
     @Test
     void removeCityFromDBShouldReturnOk() throws Exception {
         //given
-        doNothing().when(localizationService).removeCityFromDb(anyLong());
+        doNothing().when(localizationDbService).removeCityFromDb(anyLong());
 
         //when
         mockMvc.perform(
@@ -173,7 +173,7 @@ class LocalizationDBControllerTest {
     void removeCityFromDBShouldReturnBadRequest() throws Exception {
         //given
         doThrow(new EntityNotFoundException("Not found city with id {1L}"))
-                .when(localizationService).removeCityFromDb(anyLong());
+                .when(localizationDbService).removeCityFromDb(anyLong());
 
         //when
         mockMvc.perform(

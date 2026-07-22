@@ -4,7 +4,7 @@ import com.advisor.app.geo.exception.RoutingException;
 import com.advisor.app.geo.model.Route;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,14 +30,14 @@ public class RoutingServiceImpl implements RoutingService {
 
     private final String apiKey;
 
-    private final LocalizationService localizationService;
+    private final LocalizationApiService localizationApiService;
     private final TripAdvisorService tripAdvisorService;
     private final HttpRequestService httpRequestService;
 
     @Autowired
-    public RoutingServiceImpl(@Value("${geoapify.api.key}") String apiKey, LocalizationService localizationService, TripAdvisorService tripAdvisorService, HttpRequestService httpRequestService) {
+    public RoutingServiceImpl(@Value("${geoapify.api.key}") String apiKey, LocalizationApiService localizationApiService, TripAdvisorService tripAdvisorService, HttpRequestService httpRequestService) {
         this.apiKey = apiKey;
-        this.localizationService = localizationService;
+        this.localizationApiService = localizationApiService;
         this.tripAdvisorService = tripAdvisorService;
         this.httpRequestService = httpRequestService;
     }
@@ -134,8 +134,8 @@ public class RoutingServiceImpl implements RoutingService {
 
     private List<City> getWayPoints(String startCity, String endCity, String country) {
         log.info("Getting localizations");
-        City startPoint = localizationService.getCity(startCity, country);
-        City endPoint = localizationService.getCity(endCity, country);
+        City startPoint = localizationApiService.getCity(startCity, country);
+        City endPoint = localizationApiService.getCity(endCity, country);
         return List.of(startPoint, endPoint);
     }
 

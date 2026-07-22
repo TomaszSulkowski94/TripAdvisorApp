@@ -1,6 +1,6 @@
 package com.advisor.app.localization.controller;
 
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.HttpClientErrorException;
 
 
 @RestController
@@ -24,11 +23,11 @@ import org.springframework.web.client.HttpClientErrorException;
 @Tag(name = "Localization", description = "Localization endpoints")
 public class LocalizationController {
 
-    private final LocalizationService localizationService;
+    private final LocalizationApiService localizationApiService;
 
     @Autowired
-    public LocalizationController(LocalizationService localizationService) {
-        this.localizationService = localizationService;
+    public LocalizationController(LocalizationApiService localizationApiService) {
+        this.localizationApiService = localizationApiService;
     }
 
     @Operation(
@@ -97,7 +96,7 @@ public class LocalizationController {
             return ResponseEntity.badRequest().body("Missing parameter cityName");
         }
         try {
-            return ResponseEntity.ok(localizationService.getCity(cityName, country));
+            return ResponseEntity.ok(localizationApiService.getCity(cityName, country));
         } catch (NullPointerException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found city with city name {%s} and country {%s}".formatted(cityName, country));
         }
@@ -164,7 +163,7 @@ public class LocalizationController {
             return ResponseEntity.badRequest().body("Missing parameter cityName");
         }
         try {
-            return ResponseEntity.ok(localizationService.getCities(cityName, country, size));
+            return ResponseEntity.ok(localizationApiService.getCities(cityName, country, size));
         } catch (NullPointerException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found cities with cities name {%s} and country {%s}".formatted(cityName, country));
         }
@@ -176,6 +175,6 @@ public class LocalizationController {
     )
     @GetMapping(value = "/current-location")
     public ResponseEntity<?> getCurrentLocalization(HttpServletRequest httpServletRequest) {
-        return ResponseEntity.ok(localizationService.getCurrentLocalization(httpServletRequest));
+        return ResponseEntity.ok(localizationApiService.getCurrentLocalization(httpServletRequest));
     }
 }

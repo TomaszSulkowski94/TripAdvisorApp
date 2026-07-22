@@ -1,10 +1,9 @@
 package com.advisor.app.trip.service;
 
 import com.advisor.app.geo.model.TripAdvice;
-import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.geo.service.TripAdvisorService;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import com.advisor.app.trip.model.Trip;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.WeatherDescriptions;
@@ -31,7 +30,7 @@ class TripServiceImplTest {
     @Mock
     private TripAdvisorService tripAdvisorService;
     @Mock
-    private LocalizationService localizationService;
+    private LocalizationApiService localizationApiService;
     @Mock
     private WeatherService weatherService;
 
@@ -43,7 +42,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
+        when(localizationApiService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.CLEAR.getDescription(), "bezchmurnie"));
         when(tripAdvisorService.getGoodWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
@@ -64,7 +63,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
+        when(localizationApiService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.RAIN.getDescription(), "deszczowo"));
         when(tripAdvisorService.getBadWeatherAdvices(anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
@@ -86,7 +85,7 @@ class TripServiceImplTest {
         int radius = 2000;
         int numberOfAdvices = 1;
         //when
-        when(localizationService.getCity(cityName, country)).thenReturn(prepareSampleCity());
+        when(localizationApiService.getCity(cityName, country)).thenReturn(prepareSampleCity());
         when(weatherService.getCurrentWeatherForLocalization(anyString(), anyString())).thenReturn(prepareSampleWeather(WeatherDescriptions.CLEAR.getDescription(), "bezchmurnie"));
         when(tripAdvisorService.getCustomAdvices(anyString(), anyDouble(), anyDouble(), anyInt(), anyInt())).thenReturn(prepareSampleCustomTripAdvices());
         Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalizationWithCategories(categories, cityName, country, radius, numberOfAdvices);

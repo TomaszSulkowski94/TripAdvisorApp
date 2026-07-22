@@ -1,7 +1,7 @@
 package com.advisor.app.weather.service;
 
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.ForecastWeather;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,7 @@ class WeatherServiceImplTest {
     @MockitoBean
     private CurrentWeatherDeserializer currentWeatherDeserializer;
     @MockitoBean
-    private LocalizationService localizationService;
+    private LocalizationApiService localizationApiService;
     @MockitoBean
     private ForecastWeatherDeserializer forecastWeatherDeserializer;
 
@@ -74,8 +74,8 @@ class WeatherServiceImplTest {
                 .build();
 
         //when
-        when(localizationService.getCity("Warszawa", country)).thenReturn(warsaw);
-        when(localizationService.getCity("Krakow", country)).thenReturn(krakow);
+        when(localizationApiService.getCity("Warszawa", country)).thenReturn(warsaw);
+        when(localizationApiService.getCity("Krakow", country)).thenReturn(krakow);
         when(currentWeatherDeserializer.deserialize(anyString())).thenReturn(prepareCurrentWeatherWarsaw());
         when(currentWeatherDeserializer.deserialize(anyString())).thenReturn(prepareCurrentWeatherCracow());
         Map<String, CurrentWeather> result = weatherService.getCurrentWeatherForCities(cities, country);
@@ -83,9 +83,9 @@ class WeatherServiceImplTest {
         assertFalse(result.isEmpty());
         assertTrue(result.containsKey("Warszawa"));
         assertTrue(result.containsKey("Krakow"));
-        Mockito.verify(localizationService, times(2)).getCity(anyString(), anyString());
-        Mockito.verify(localizationService, times(1)).getCity(eq("Warszawa"), anyString());
-        Mockito.verify(localizationService, times(1)).getCity(eq("Krakow"), anyString());
+        Mockito.verify(localizationApiService, times(2)).getCity(anyString(), anyString());
+        Mockito.verify(localizationApiService, times(1)).getCity(eq("Warszawa"), anyString());
+        Mockito.verify(localizationApiService, times(1)).getCity(eq("Krakow"), anyString());
     }
 
 
@@ -117,7 +117,7 @@ class WeatherServiceImplTest {
         String country = "Polska";
         //when
         City city = new City("Warszawa", 56.22977, 23.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
-        when(localizationService.getCity(cityName, country)).thenReturn(city);
+        when(localizationApiService.getCity(cityName, country)).thenReturn(city);
         when(weatherService.getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()))).thenReturn(prepareCurrentWeatherWarsaw());
         CurrentWeather currentWeather = weatherService.getCurrentWeatherForCity(cityName, country);
         //then
@@ -177,7 +177,7 @@ class WeatherServiceImplTest {
         String country = "Polska";
         //when
         City city = new City("Warszawa", 56.22977, 23.01178, "Europe/Warsaw", "Polska", "PL", "Województwo mazowieckie");
-        when(localizationService.getCity(cityName, country)).thenReturn(city);
+        when(localizationApiService.getCity(cityName, country)).thenReturn(city);
         when(weatherService.getForecastForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()))).thenReturn(prepareForecastWarsaw());
         List<ForecastWeather> forecast = weatherService.getForecastWeatherForCity(cityName, country);
         //then

@@ -2,7 +2,7 @@ package com.advisor.app.weather.service;
 
 import com.advisor.app.geo.service.HttpRequestService;
 import com.advisor.app.localization.model.City;
-import com.advisor.app.localization.service.LocalizationService;
+import com.advisor.app.localization.service.LocalizationApiService;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.ForecastWeather;
 import lombok.extern.slf4j.Slf4j;
@@ -38,14 +38,14 @@ public class WeatherServiceImpl implements WeatherService {
     private String apiKey;
 
     private final CurrentWeatherDeserializer currentWeatherDeserializer;
-    private final LocalizationService localizationService;
+    private final LocalizationApiService localizationApiService;
     private final ForecastWeatherDeserializer forecastWeatherDeserializer;
     private final HttpRequestService httpRequestService;
 
     @Autowired
-    public WeatherServiceImpl(CurrentWeatherDeserializer currentWeatherDeserializer, LocalizationService localizationService, ForecastWeatherDeserializer forecastWeatherDeserializer, HttpRequestService httpRequestService) {
+    public WeatherServiceImpl(CurrentWeatherDeserializer currentWeatherDeserializer, LocalizationApiService localizationApiService, ForecastWeatherDeserializer forecastWeatherDeserializer, HttpRequestService httpRequestService) {
         this.currentWeatherDeserializer = currentWeatherDeserializer;
-        this.localizationService = localizationService;
+        this.localizationApiService = localizationApiService;
         this.forecastWeatherDeserializer = forecastWeatherDeserializer;
         this.httpRequestService = httpRequestService;
     }
@@ -59,7 +59,7 @@ public class WeatherServiceImpl implements WeatherService {
 
     @Override
     public CurrentWeather getCurrentWeatherForCity(String cityName, String country) {
-        City city = localizationService.getCity(cityName, country);
+        City city = localizationApiService.getCity(cityName, country);
         return getCurrentWeatherForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()));
     }
 
@@ -87,7 +87,7 @@ public class WeatherServiceImpl implements WeatherService {
 
     @Override
     public List<ForecastWeather> getForecastWeatherForCity(String cityName, String country) {
-        City city = localizationService.getCity(cityName, country);
+        City city = localizationApiService.getCity(cityName, country);
         return getForecastForLocalization(String.valueOf(city.getLatitude()), String.valueOf(city.getLongitude()));
     }
 
