@@ -145,7 +145,7 @@ public class LocalizationDBControllerIntegrationTest {
         CityEntity saved = cityRepository.save(
                 new CityEntity(null, "Warsaw", 52.2297, 21.0122, "Europe/Warsaw", "Poland", "PL", "Masovian", Collections.emptyList())
         );
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "?cityId=" + saved.getId();
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/" + saved.getId();
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -163,7 +163,7 @@ public class LocalizationDBControllerIntegrationTest {
     @Test
     void removeCityFromDBShouldReturnBadRequestWhenCityNotFound() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "?cityId=999";
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/999";
         //when
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         //when
@@ -243,7 +243,7 @@ public class LocalizationDBControllerIntegrationTest {
     @Test
     void removeCityFromDBShouldReturnForbiddenWhenNoTokenAndCityNotFound() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "?cityId=999";
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/999";
         HttpEntity<Void> requestEntity = new HttpEntity<>(new HttpHeaders());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -259,7 +259,7 @@ public class LocalizationDBControllerIntegrationTest {
     @Test
     void getCityByIdShouldReturnOkWhenCityExists() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city?cityId=" + savedCity.getId();
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city/" + savedCity.getId();
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -274,9 +274,9 @@ public class LocalizationDBControllerIntegrationTest {
     }
 
     @Test
-    void getCityByIdShouldReturnBadRequestWhenCityNotFound() {
+    void getCityByIdShouldReturnNotFoundWhenCityNotFound() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city?cityId=999";
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city/999";
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -286,13 +286,13 @@ public class LocalizationDBControllerIntegrationTest {
                 String.class
         );
         //then
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
     @Test
     void getCityByIdShouldReturnForbiddenWhenNoToken() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city?cityId=" + savedCity.getId();
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city/" + savedCity.getId();
         HttpEntity<Void> requestEntity = new HttpEntity<>(new HttpHeaders());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -308,7 +308,7 @@ public class LocalizationDBControllerIntegrationTest {
     @Test
     void getCityByIdShouldReturnUnauthorizedWhenInvalidToken() {
         //given
-        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city?cityId=" + savedCity.getId();
+        String url = LOCALHOST + port + LOCALIZATION_DB_PATH + "/city/" + savedCity.getId();
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth("invalid.jwt.token");
         HttpEntity<Void> requestEntity = new HttpEntity<>(headers);

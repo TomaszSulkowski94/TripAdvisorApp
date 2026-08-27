@@ -11,11 +11,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -86,7 +89,8 @@ class AuthControllerTest {
                 }
                 """;
         //when
-        when(userInfoService.addUser(any(User.class))).thenThrow(new NullPointerException());
+        when(userInfoService.addUser(any(User.class))).thenThrow(WebClientResponseException.create(
+                400, "Bad Request", HttpHeaders.EMPTY, null, null));
         //then
         mockMvc.perform(
                 post(URL + "/user")
@@ -145,14 +149,14 @@ class AuthControllerTest {
         String password = "password123";
         String authRequestAsString = "{\"username\":\"" + userName + "\",\"password\":\"" + password + "\"}";
         when(authenticationManager.authenticate(any()))
-                .thenThrow(new NullPointerException("Not provided correct credentials"));
+                .thenThrow(new BadCredentialsException("Invalid credentials"));
         //when
         mockMvc.perform(post("/auth/token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(authRequestAsString)
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Not provided correct credentials\",\"instance\":\"/auth/token\"}"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid credentials\",\"instance\":\"/auth/token\"}"));
         //then
     }
 
@@ -160,12 +164,11 @@ class AuthControllerTest {
     @Test
     void removeUserShouldPass() throws Exception {
         //given
-        String username = "johndoe@example.com";
-        when(userInfoService.removeUserByName(username)).thenReturn("User {%s} removed successfully".formatted(username));
+        String userName = "johndoe@example.com";
+        when(userInfoService.removeUserByName(userName)).thenReturn("User {%s} removed successfully".formatted(userName));
         //when
         mockMvc.perform(
-                        delete(URL+"/user")
-                                .queryParam("username", username)
+                        delete(URL + "/user/{userName}", userName)
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().string("User {johndoe@example.com} removed successfully"));
@@ -175,15 +178,14 @@ class AuthControllerTest {
     @Test
     void removeUserShouldFail() throws Exception {
         //given
-        String username = "johndoe@example.com";
-        when(userInfoService.removeUserByName(username)).thenThrow(new EntityNotFoundException("Not found user with username {%s}".formatted(username)));
+        String userName = "johndoe@example.com";
+        when(userInfoService.removeUserByName(userName)).thenThrow(new EntityNotFoundException("Not found user with userName {%s}".formatted(userName)));
         //when
         mockMvc.perform(
-                        delete(URL+"/user")
-                                .queryParam("username", username)
+                        delete(URL + "/user/{userName}", userName)
                 )
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with username {johndoe@example.com}\",\"instance\":\"/auth/user\"}"));
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with userName {johndoe@example.com}\",\"instance\":\"/auth/user/johndoe@example.com\"}"));
         //then
     }
 }

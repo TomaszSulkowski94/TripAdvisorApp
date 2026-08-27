@@ -37,7 +37,7 @@ public class TripController {
     })
     //localhost:8080/trip/ping
     @GetMapping("/ping")
-    public ResponseEntity<String> pingController(){
+    public ResponseEntity<String> pingController() {
         return ResponseEntity.ok("Trip controller is ready for use");
     }
 
@@ -157,12 +157,8 @@ public class TripController {
             @Parameter(description = "Radius", example = "1000", required = true) @RequestParam int radius,
             @Parameter(description = "Number of advices", example = "2") @RequestParam(required = false) int numberOfAdvices
     ) {
-        try {
-            Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
-            return ResponseEntity.ok().body(weatherAndTripAdvicesForLocalization);
-        } catch (Exception ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
-        }
+        Trip weatherAndTripAdvicesForLocalization = tripService.getWeatherAndTripAdvicesForLocalization(cityName, country, radius, numberOfAdvices);
+        return ResponseEntity.ok().body(weatherAndTripAdvicesForLocalization);
     }
 
     @Operation(
@@ -281,10 +277,6 @@ public class TripController {
             @Parameter(description = "Radius", example = "1000", required = true) @RequestParam int radius,
             @Parameter(description = "Number of advices", example = "2") @RequestParam(required = false) int numberOfAdvices
     ) {
-        try {
-            return ResponseEntity.ok().body(tripService.getWeatherAndTripAdvicesForLocalizationWithCategories(categories, cityName, country, radius, numberOfAdvices));
-        } catch (NullPointerException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
-        }
+        return ResponseEntity.ok().body(tripService.getWeatherAndTripAdvicesForLocalizationWithCategories(categories, cityName, country, radius, numberOfAdvices));
     }
 }

@@ -166,11 +166,11 @@ public class AuthController {
                                     value = "Bad credentials"
                             )))
     })
-    // localhost:8080/auth/user?username=johndoe@example.com
-    @DeleteMapping("/user")
+    // localhost:8080/auth/user/johndoe@example.com
+    @DeleteMapping("/user/{userName}")
     public ResponseEntity<?> removeUser(
-            @RequestParam String username
+            @PathVariable String userName
     ) {
-        return ResponseEntity.ok(userInfoService.removeUserByName(username));
+        return ResponseEntity.ok(userInfoService.removeUserByName(userName));
     }
 }

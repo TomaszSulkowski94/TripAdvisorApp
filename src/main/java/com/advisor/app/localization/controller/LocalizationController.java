@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -95,11 +94,7 @@ public class LocalizationController {
         if (cityName == null || cityName.isBlank()) {
             return ResponseEntity.badRequest().body("Missing parameter cityName");
         }
-        try {
-            return ResponseEntity.ok(localizationApiService.getCity(cityName, country));
-        } catch (NullPointerException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found city with city name {%s} and country {%s}".formatted(cityName, country));
-        }
+        return ResponseEntity.ok(localizationApiService.getCity(cityName, country));
     }
 
     @Operation(
@@ -162,11 +157,7 @@ public class LocalizationController {
         if (cityName == null || cityName.isBlank()) {
             return ResponseEntity.badRequest().body("Missing parameter cityName");
         }
-        try {
-            return ResponseEntity.ok(localizationApiService.getCities(cityName, country, size));
-        } catch (NullPointerException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found cities with cities name {%s} and country {%s}".formatted(cityName, country));
-        }
+        return ResponseEntity.ok(localizationApiService.getCities(cityName, country, size));
     }
 
     @Operation(

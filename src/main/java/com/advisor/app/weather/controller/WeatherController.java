@@ -97,15 +97,11 @@ public class WeatherController {
             @Parameter(description = "Latitude of localization", example = "52.22977", required = true) @RequestParam String lat,
             @Parameter(description = "Longitude of localization", example = "21.01178", required = true) @RequestParam String lon
     ) {
-        try {
-            CurrentWeather weatherForLocalization = weatherService.getCurrentWeatherForLocalization(lat, lon);
-            if (isNull(weatherForLocalization)) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found weather for latitude {%s} and longitude {%s}".formatted(lat, lon));
-            }
-            return ResponseEntity.ok(weatherForLocalization);
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        CurrentWeather weatherForLocalization = weatherService.getCurrentWeatherForLocalization(lat, lon);
+        if (isNull(weatherForLocalization)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found weather for latitude {%s} and longitude {%s}".formatted(lat, lon));
         }
+        return ResponseEntity.ok(weatherForLocalization);
     }
 
     @Operation(
@@ -154,19 +150,17 @@ public class WeatherController {
     //localhost:8080/weather/city?cityName=Katowice
     @GetMapping(value = "/city")
     public ResponseEntity<?> getCurrentWeatherByCityName(
-            @Parameter(description = "Name of the city", example = "Warszawa", required = true) @RequestParam String cityName,
-            @Parameter(description = "Country of city", example = "Polska", required = true) @RequestParam String country
+            @Parameter(description = "Name of the city", example = "Warszawa", required = true) @RequestParam String
+                    cityName,
+            @Parameter(description = "Country of city", example = "Polska", required = true) @RequestParam String
+                    country
 
     ) {
-        try {
-            CurrentWeather weatherForLocalization = weatherService.getCurrentWeatherForCity(cityName, country);
-            if (isNull(weatherForLocalization)) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found current weather for city {%s} and country {%s}".formatted(cityName, country));
-            }
-            return ResponseEntity.ok(weatherForLocalization);
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        CurrentWeather weatherForLocalization = weatherService.getCurrentWeatherForCity(cityName, country);
+        if (isNull(weatherForLocalization)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found current weather for city {%s} and country {%s}".formatted(cityName, country));
         }
+        return ResponseEntity.ok(weatherForLocalization);
     }
 
     @Operation(
@@ -245,7 +239,8 @@ public class WeatherController {
     @GetMapping(value = "/cities")
     public ResponseEntity<?> getCurrentWeatherForCities(
             @Parameter(description = "List of city names", example = "Warsaw", required = true) @RequestParam List<String> cities,
-            @Parameter(description = "Country name", example = "Poland", required = true) @RequestParam String country
+            @Parameter(description = "Country name", example = "Poland", required = true) @RequestParam String
+                    country
     ) {
         if (isNull(cities) || cities.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Not provided any cities as parameter");
@@ -253,11 +248,7 @@ public class WeatherController {
         if (isBlank(country)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Not provided any country as parameter");
         }
-        try {
-            return ResponseEntity.ok(weatherService.getCurrentWeatherForCities(cities, country));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-        }
+        return ResponseEntity.ok(weatherService.getCurrentWeatherForCities(cities, country));
     }
 
 
@@ -337,18 +328,16 @@ public class WeatherController {
     // localhost:8080/weather/forecast/localization?lat=52.22977&lon=21.01178
     @GetMapping(value = "/forecast/localization")
     public ResponseEntity<?> getForecast(
-            @Parameter(description = "Latitude of localization", example = "52.22977", required = true) @RequestParam String lat,
-            @Parameter(description = "Longitude of localization", example = "21.01178", required = true) @RequestParam String lon
+            @Parameter(description = "Latitude of localization", example = "52.22977", required = true) @RequestParam String
+                    lat,
+            @Parameter(description = "Longitude of localization", example = "21.01178", required = true) @RequestParam String
+                    lon
     ) {
-        try {
-            List<ForecastWeather> forecastWeatherForCity = weatherService.getForecastForLocalization(lat, lon);
-            if (isNull(forecastWeatherForCity) || forecastWeatherForCity.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found forecast weather for city with latitude {%s} and longitude {%s}".formatted(lat, lon));
-            }
-            return ResponseEntity.ok(weatherService.getForecastForLocalization(lat, lon));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        List<ForecastWeather> forecastWeatherForCity = weatherService.getForecastForLocalization(lat, lon);
+        if (isNull(forecastWeatherForCity) || forecastWeatherForCity.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found forecast weather for city with latitude {%s} and longitude {%s}".formatted(lat, lon));
         }
+        return ResponseEntity.ok(weatherService.getForecastForLocalization(lat, lon));
     }
 
 
@@ -428,17 +417,15 @@ public class WeatherController {
     // localhost:8080/weather/forecast/city?cityName=Warszawa&country=Polska
     @GetMapping(value = "/forecast/city")
     public ResponseEntity<?> getForecastWeatherForCity(
-            @Parameter(description = "Name of the city", example = "Warszawa", required = true) @RequestParam String cityName,
-            @Parameter(description = "Country of city", example = "Polska", required = true) @RequestParam String country
+            @Parameter(description = "Name of the city", example = "Warszawa", required = true) @RequestParam String
+                    cityName,
+            @Parameter(description = "Country of city", example = "Polska", required = true) @RequestParam String
+                    country
     ) {
-        try {
-            List<ForecastWeather> forecastWeatherForCity = weatherService.getForecastWeatherForCity(cityName, country);
-            if (isNull(forecastWeatherForCity) || forecastWeatherForCity.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found forecast weather for city {%s} and country {%s}".formatted(cityName, country));
-            }
-            return ResponseEntity.ok(forecastWeatherForCity);
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        List<ForecastWeather> forecastWeatherForCity = weatherService.getForecastWeatherForCity(cityName, country);
+        if (isNull(forecastWeatherForCity) || forecastWeatherForCity.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found forecast weather for city {%s} and country {%s}".formatted(cityName, country));
         }
+        return ResponseEntity.ok(forecastWeatherForCity);
     }
 }

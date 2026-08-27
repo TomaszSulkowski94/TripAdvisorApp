@@ -108,10 +108,10 @@ public class RoutingControllerIntegrationTests {
     }
 
     @Test
-    void getAdvicesForCitiesShouldReturnBadRequestWhenCityIsMissing() {
+    void getAdvicesForCitiesShouldReturnNotFoundWhenCityIsMissing() {
         //given
         String url = LOCALHOST + port + ROUTING_PATH
-                + "?startCity=NieistniejeCity&destinationCity=Gliwice&country=Poland&categories=tourism";
+                + "?startCity=NotExistCIty&destinationCity=Gliwice&country=Poland&categories=tourism";
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         //when
         ResponseEntity<String> response = restTemplate.exchange(
@@ -121,7 +121,7 @@ public class RoutingControllerIntegrationTests {
                 String.class
         );
         //then
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
     private String createJwtToken(String userName, String password) {

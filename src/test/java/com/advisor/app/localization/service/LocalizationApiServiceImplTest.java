@@ -1,7 +1,7 @@
 package com.advisor.app.localization.service;
 
 import com.advisor.app.geo.service.HttpRequestService;
-import com.advisor.app.localization.exception.LocalizationException;
+import com.advisor.app.localization.exception.LocalizationNotFoundException;
 import com.advisor.app.localization.model.City;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -312,7 +312,7 @@ class LocalizationApiServiceImplTest {
         }.getType())).thenReturn(emptyList());
         //when
         when(httpRequestService.sendRequest(anyString(), anyString(), any())).thenReturn("{\"results\":[]}");
-        assertThrows(LocalizationException.class, () -> new LocalizationApiServiceImpl(mockedJson, httpRequestService).getCities("Warszawa", "Polska}", null));
+        assertThrows(LocalizationNotFoundException.class, () -> new LocalizationApiServiceImpl(mockedJson, httpRequestService).getCities("Warszawa", "Polska}", null));
         //then
     }
 }

@@ -134,16 +134,12 @@ public class LocalizationDBController {
                                     value = "City with id {5} not found"
                             )))
     })
-// localhost:8080/localization-db/city?cityId=1
-    @GetMapping("/city")
+// localhost:8080/localization-db/city/1
+    @GetMapping("/city/{cityId}")
     public ResponseEntity<?> getCityById(
-            @Parameter(description = "ID of the city", example = "5", required = true) @RequestParam Long cityId
+            @Parameter(description = "ID of the city", example = "5", required = true) @PathVariable Long cityId
     ) {
-        try {
-            return ResponseEntity.ok(localizationDbService.getCityFromDb(cityId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(localizationDbService.getCityFromDb(cityId));
     }
 
     @Operation(
@@ -188,12 +184,8 @@ public class LocalizationDBController {
             )
             @RequestBody CityDto cityDto
     ) {
-        try {
-            CityEntity cityEntity = localizationDbService.saveCityToDB(cityDto);
-            return ResponseEntity.created(URI.create("/city/" + cityEntity.getId())).build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        CityEntity cityEntity = localizationDbService.saveCityToDB(cityDto);
+        return ResponseEntity.created(URI.create("/city/" + cityEntity.getId())).build();
     }
 
     @Operation(
@@ -219,17 +211,13 @@ public class LocalizationDBController {
                                     value = "City with id {13} not found")))
     })
 
-    // localhost:8080/localization-db?cityId=1
-    @DeleteMapping
+    // localhost:8080/localization-db/1
+    @DeleteMapping("/{cityId}")
     public ResponseEntity<?> removeCityFromDB(
-            @Parameter(description = "ID of the city to delete", example = "13", required = true) @RequestParam Long cityId
+            @Parameter(description = "ID of the city to delete", example = "13", required = true) @PathVariable Long cityId
     ) {
-        try {
-            localizationDbService.removeCityFromDb(cityId);
-            return ResponseEntity.ok("Successfully removed city with id {%d} from DB".formatted(cityId));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        localizationDbService.removeCityFromDb(cityId);
+        return ResponseEntity.ok("Successfully removed city with id {%d} from DB".formatted(cityId));
     }
 
 }

@@ -76,8 +76,7 @@ class LocalizationDBControllerTest {
         );
         //when
         mockMvc.perform(
-                        get(URL + "/city")
-                                .queryParam("cityId", "1")
+                        get(URL + "/city/1")
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().string("{\"id\":1,\"name\":\"Warsaw\",\"latitude\":52.2297,\"longitude\":21.0122,\"timezone\":\"Europe/Warsaw\",\"country\":\"Poland\",\"countryCode\":\"PL\",\"district\":\"Masovian\",\"users\":[]}"));
@@ -85,16 +84,15 @@ class LocalizationDBControllerTest {
     }
 
     @Test
-    void getCityFromDBShouldReturnBadRequest() throws Exception {
+    void getCityFromDBShouldReturnNotFound() throws Exception {
         //given
         when(localizationDbService.getCityFromDb(anyLong())).thenThrow(new EntityNotFoundException("Not found city with id {1L}"));
         //when
         mockMvc.perform(
-                        get(URL + "/city")
-                                .queryParam("cityId", "1")
+                        get(URL + "/city/1")
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found city with id {1L}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found city with id {1L}\",\"instance\":\"/localization-db/city/1\"}"));
         //then
     }
 
@@ -127,7 +125,7 @@ class LocalizationDBControllerTest {
     }
 
     @Test
-    void saveCityToDBShouldReturnBadRequest() throws Exception {
+    void saveCityToDBShouldReturnInternalServerError() throws Exception {
         //given
         when(localizationDbService.saveCityToDB(any(CityDto.class))).thenThrow(new RuntimeException("Error while saving city"));
 
@@ -148,8 +146,8 @@ class LocalizationDBControllerTest {
                                         """)
 
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Error while saving city"));
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Error while saving city\",\"instance\":\"/localization-db/city\"}"));
         //then
     }
 
@@ -160,8 +158,7 @@ class LocalizationDBControllerTest {
 
         //when
         mockMvc.perform(
-                        delete(URL)
-                                .queryParam("cityId", "1")
+                        delete(URL + "/1")
                 )
                 .andExpect(status().isOk())
                 .andExpect(content().string("Successfully removed city with id {1} from DB"));
@@ -177,11 +174,10 @@ class LocalizationDBControllerTest {
 
         //when
         mockMvc.perform(
-                        delete(URL)
-                                .queryParam("cityId", "1")
+                        delete(URL + "/1")
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not found city with id {1L}"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found city with id {1L}\",\"instance\":\"/localization-db/1\"}"));
         //then
     }
 

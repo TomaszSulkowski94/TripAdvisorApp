@@ -2,6 +2,7 @@ package com.advisor.app.weather.controller;
 
 import com.advisor.app.auth.config.SecurityConfig;
 import com.advisor.app.auth.filter.JwtAuthFilter;
+import com.advisor.app.localization.exception.LocalizationNotFoundException;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.ForecastWeather;
 import com.advisor.app.weather.service.WeatherService;
@@ -96,8 +97,8 @@ class WeatherControllerTest {
                                 .queryParam("cities", "Warszawa,Krakow")
                                 .queryParam("country", "Polska")
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Issue occurred inside service"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Issue occurred inside service\",\"instance\":\"/weather/cities\"}"))
         ;
         //then
 
@@ -181,7 +182,7 @@ class WeatherControllerTest {
                                 .param("lat", lat)
                                 .param("lon", lon)
                                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isInternalServerError());
         //then
     }
 
@@ -195,8 +196,8 @@ class WeatherControllerTest {
                                 .queryParam("cityName", "Warszawa")
                                 .queryParam("country", "Polska")
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Issue occurred during running request"));
+                .andExpect(status().is5xxServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Issue occurred during running request\",\"instance\":\"/weather/city\"}"));
         //then
     }
 
@@ -240,13 +241,13 @@ class WeatherControllerTest {
         String lat = "52.23";
         String lon = "21.02";
         //when
-        when(weatherService.getForecastForLocalization(lat, lon)).thenThrow(NullPointerException.class);
+        when(weatherService.getForecastForLocalization(lat, lon)).thenThrow(LocalizationNotFoundException.class);
         mockMvc.perform(
                         get(URL + "/forecast/localization")
                                 .param("lat", lat)
                                 .param("lon", lon)
                                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().is4xxClientError());
         //then
     }
 
@@ -298,8 +299,8 @@ class WeatherControllerTest {
                                 .queryParam("cityName", "Warszawa")
                                 .queryParam("country", "Polska")
                 )
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Issue occurred during running request"));
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Issue occurred during running request\",\"instance\":\"/weather/forecast/city\"}"));
         //then
     }
 

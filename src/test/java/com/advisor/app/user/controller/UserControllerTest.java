@@ -14,12 +14,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(value = UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -92,7 +92,7 @@ class UserControllerTest {
     void getUserShouldReturnOkWithUserDto() throws Exception {
         when(userService.getUserDtoById(1L)).thenReturn(prepareUserDto());
 
-        mockMvc.perform(get(URL).queryParam("userId", "1"))
+        mockMvc.perform(get(URL + "/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("{\"id\":1,\"username\":\"jankowalski\",\"roles\":null,\"favouritePlaces\":[{\"id\":1,\"name\":\"Warszawa\",\"latitude\":0.0,\"longitude\":0.0,\"timezone\":null,\"country\":null,\"countryCode\":null,\"district\":null}]}")
                 );
@@ -103,15 +103,9 @@ class UserControllerTest {
         when(userService.getUserDtoById(99L))
                 .thenThrow(new EntityNotFoundException("Not found user with id {99}"));
 
-        mockMvc.perform(get(URL).queryParam("userId", "99"))
+        mockMvc.perform(get(URL + "/99"))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user\"}"));
-    }
-
-    @Test
-    void getUserShouldReturnBadRequestWhenUserIdMissing() throws Exception {
-        mockMvc.perform(get(URL))
-                .andExpect(status().isBadRequest());
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"Not found user with id {99}\",\"instance\":\"/user/99\"}"));
     }
 
     @Test

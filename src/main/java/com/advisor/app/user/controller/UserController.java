@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -111,11 +112,10 @@ public class UserController {
                             examples = @ExampleObject(value = "User with id {2} not found")
                     ))
     })
-// localhost:8080/user?userId=2
-    @GetMapping
+// localhost:8080/user/2
+    @GetMapping("/{userId}")
     public ResponseEntity<?> getUser(
-            @Parameter(description = "ID of the user", example = "2", required = true) @RequestParam Long userId
-
+            @Parameter(description = "ID of the user", example = "2", required = true) @PathVariable Long userId
     ) {
         return ResponseEntity.ok(userService.getUserDtoById(userId));
     }

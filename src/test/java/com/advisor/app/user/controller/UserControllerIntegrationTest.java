@@ -131,7 +131,7 @@ public class UserControllerIntegrationTest {
     @Test
     void getUserShouldPass() {
         //given
-        String url = LOCALHOST + port + USER_PATH + "?userId=" + savedUser.getId();
+        String url = LOCALHOST + port + USER_PATH + "/" + savedUser.getId();
         //when
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         ResponseEntity<String> response = restTemplate.exchange(
@@ -163,7 +163,7 @@ public class UserControllerIntegrationTest {
     @Test
     void getUserShouldReturnBadRequestWhenUserNotFound() {
         //given
-        String url = LOCALHOST + port + USER_PATH + "?userId=99999";
+        String url = LOCALHOST + port + USER_PATH + "/99999";
         //when
         HttpEntity<Void> requestEntity = new HttpEntity<>(prepareHeadersWithToken());
         ResponseEntity<String> response = restTemplate.exchange(

@@ -3,15 +3,18 @@ package com.advisor.app.advisor;
 import com.advisor.app.geo.exception.RoutingException;
 import com.advisor.app.geo.exception.TripException;
 import com.advisor.app.localization.exception.CityNotFoundException;
-import com.advisor.app.localization.exception.LocalizationException;
+import com.advisor.app.localization.exception.LocalizationNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.Set;
 
@@ -23,13 +26,13 @@ class CustomExceptionalHandlerTest {
     private final CustomExceptionalHandler handler = new CustomExceptionalHandler();
 
     @Test
-    void handleLocalizationExceptionShouldReturnBadRequest() {
+    void handleLocalizationExceptionShouldReturnNotFound() {
         //given
-        LocalizationException ex = new LocalizationException("Location not found");
+        LocalizationNotFoundException ex = new LocalizationNotFoundException("Location not found");
         //when
         ProblemDetail response = handler.handleLocalizationException(ex);
         //then
-        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND.value(), response.getStatus());
         assertEquals("Location not found", response.getDetail());
     }
 
@@ -91,12 +94,35 @@ class CustomExceptionalHandlerTest {
     @Test
     void handleRestExceptionShouldReturnInternalServerError() {
         //given
-        Exception ex = new RuntimeException("Unexpected failure");
+        NullPointerException ex = new NullPointerException("Unexpected failure");
         //when
         ProblemDetail response = handler.handleRestException(ex);
         //then
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getStatus());
         assertEquals("Unexpected failure", response.getDetail());
+    }
+
+    @Test
+    void handleRuntimeExceptionShouldReturnInternalServerError() {
+        //given
+        RuntimeException ex = new RuntimeException("Unexpected failure");
+        //when
+        ProblemDetail response = handler.handleRuntimeException(ex);
+        //then
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getStatus());
+        assertEquals("Unexpected failure", response.getDetail());
+    }
+
+    @Test
+    void handleWebClientResponseExceptionShouldReturnBadRequest() {
+        //given
+        WebClientResponseException ex = WebClientResponseException.create(
+                400, "Bad Request", HttpHeaders.EMPTY, null, null);
+        //when
+        ProblemDetail response = handler.handleWebClientResponseException(ex);
+        //then
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertEquals("400 Bad Request", response.getDetail());
     }
 
     @Test

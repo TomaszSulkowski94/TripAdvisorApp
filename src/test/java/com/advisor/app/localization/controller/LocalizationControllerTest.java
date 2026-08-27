@@ -1,6 +1,8 @@
 package com.advisor.app.localization.controller;
 
 import com.advisor.app.auth.filter.JwtAuthFilter;
+import com.advisor.app.localization.exception.CityNotFoundException;
+import com.advisor.app.localization.exception.LocalizationNotFoundException;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationApiService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -137,14 +139,14 @@ class LocalizationControllerTest {
     @Test
     void getCityWithIncorrectCityNameShouldFail() throws Exception {
         //given
-        when(localizationApiService.getCity(anyString(), any())).thenThrow(NullPointerException.class);
+        when(localizationApiService.getCity(anyString(), any())).thenThrow(CityNotFoundException.class);
         //when
         mockMvc.perform(
                         get(URL + "/city")
                                 .param("cityName", "INCORRECT_NAME")
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("Not found city with city name {INCORRECT_NAME} and country {null}"));
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"instance\":\"/localization/city\"}"));
     }
 
 
@@ -233,14 +235,14 @@ class LocalizationControllerTest {
     @Test
     void getCitiesWithIncorrectCityNameShouldFail() throws Exception {
         //given
-        when(localizationApiService.getCities(anyString(), any(), any())).thenThrow(NullPointerException.class);
+        when(localizationApiService.getCities(anyString(), any(), any())).thenThrow(LocalizationNotFoundException.class);
         //when
         mockMvc.perform(
                         get(URL + "/cities")
                                 .param("cityName", "INCORRECT NAME")
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("Not found cities with cities name {INCORRECT NAME} and country {null}"));
+                .andExpect(content().string("{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"instance\":\"/localization/cities\"}"));
     }
 
     @Test

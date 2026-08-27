@@ -128,7 +128,7 @@ public class AuthControllerIntegrationTest {
                 .roles("ROLE_USER")
                 .build();
         userRepository.save(user);
-        String url = LOCALHOST + port + AUTH_PATH + "/user?username=" + user.getEmail();
+        String url = LOCALHOST + port + AUTH_PATH + "/user/" + user.getEmail();
         //when
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(generateToken());

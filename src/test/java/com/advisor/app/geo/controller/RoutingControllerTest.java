@@ -3,6 +3,7 @@ package com.advisor.app.geo.controller;
 import com.advisor.app.auth.service.JwtService;
 import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.geo.service.RoutingService;
+import com.advisor.app.localization.exception.LocalizationNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -60,7 +61,7 @@ class RoutingControllerTest {
     void getAdvicesForCitiesShouldReturnNotFoundWhenCityIsMissing() throws Exception {
         //given
         when(routingService.getAdvicesForCities("CityA", "CityB", "Poland", "Heritage"))
-                .thenThrow(new NullPointerException("Not found city"));
+                .thenThrow(new LocalizationNotFoundException("Not found city"));
 
         //when
         mockMvc.perform(get(URL)
@@ -68,7 +69,7 @@ class RoutingControllerTest {
                         .param("destinationCity", "CityB")
                         .param("country", "Poland")
                         .param("categories", "Heritage"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
         //then
     }
 
