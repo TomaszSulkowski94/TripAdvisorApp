@@ -4,6 +4,7 @@ import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationApiService;
 import com.advisor.app.weather.model.CurrentWeather;
 import com.advisor.app.weather.model.ForecastWeather;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 @ExtendWith(MockitoExtension.class)
+@Tag("live")
 class WeatherServiceImplTest {
 
     @Autowired

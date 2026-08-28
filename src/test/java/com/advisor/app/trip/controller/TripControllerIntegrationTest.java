@@ -1,5 +1,6 @@
 package com.advisor.app.trip.controller;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +38,7 @@ public class TripControllerIntegrationTest {
 
 
     @Test
+    @Tag("live")
     void getWeatherAndTripAdvicesForLocalizationShouldPass() {
         //given
         String url = LOCALHOST + port + TRIP_PATH + "?cityName=Warszawa&country=Polska&radius=1000&numberOfAdvices=1";
@@ -47,6 +49,7 @@ public class TripControllerIntegrationTest {
     }
 
     @Test
+    @Tag("live")
     void getWeatherAndTripAdvicesForLocalizationWithCategoriesShouldPass() {
         //given
         String url = LOCALHOST + port + TRIP_PATH + "/categories?categories=commercial&cityName=Warszawa&country=Polska&radius=1000&numberOfAdvices=1";

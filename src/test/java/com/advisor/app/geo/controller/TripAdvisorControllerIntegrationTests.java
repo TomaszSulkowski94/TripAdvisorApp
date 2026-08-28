@@ -1,5 +1,6 @@
 package com.advisor.app.geo.controller;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,7 @@ public class TripAdvisorControllerIntegrationTests {
     private TestRestTemplate restTemplate;
 
     @Test
+    @Tag("live")
     void getCustomAdvicesShouldPass() {
         //given
         String url = LOCALHOST + port + LOCALIZATION_PATH + "/custom?size=2&categories=catering.restaurant&lat=52.2297&lon=21.0122&radius=1000";
@@ -45,6 +47,7 @@ public class TripAdvisorControllerIntegrationTests {
     }
 
     @Test
+    @Tag("live")
     void getGoodWeatherAdvicesShouldPass() {
         //given
         String url = LOCALHOST + port + LOCALIZATION_PATH + "/good-conditions?size=2&&lat=52.2297&lon=21.0122&radius=1000";
@@ -65,6 +68,7 @@ public class TripAdvisorControllerIntegrationTests {
     }
 
     @Test
+    @Tag("live")
     void getBadWeatherAdvicesShouldPass() {
         //given
         String url = LOCALHOST + port + LOCALIZATION_PATH + "/bad-conditions?size=2&&lat=52.2297&lon=21.0122&radius=1000";

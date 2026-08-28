@@ -4,6 +4,7 @@ import com.advisor.app.geo.exception.TripException;
 import com.advisor.app.geo.model.TripAdvice;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -24,6 +25,7 @@ import static org.mockito.MockitoAnnotations.openMocks;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Tag("live")
 @ExtendWith(MockitoExtension.class)
 class TripAdvisorServiceImplTest {
 

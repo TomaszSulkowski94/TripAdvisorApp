@@ -1,5 +1,6 @@
 package com.advisor.app.weather.controller;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,6 +55,7 @@ class WeatherControllerIntegrationTest {
     }
 
     @Test
+    @Tag("live")
     void getCurrentWeatherForCitiesShouldPass() {
         //given
         String url = LOCALHOST + port + WEATHER_PATH + "/cities?cities=Warszawa,Krakow&country=Polska";
@@ -65,6 +67,7 @@ class WeatherControllerIntegrationTest {
 
 
     @Test
+    @Tag("live")
     void getWeatherForLocalizationShouldPass() {
         //given
         String url = LOCALHOST + port + WEATHER_PATH + "/localization?lon=21.02&lat=52.23";
@@ -95,6 +98,7 @@ class WeatherControllerIntegrationTest {
     }
 
     @Test
+    @Tag("live")
     void getForecastWeatherForCityShouldPass() {
         //given
         String url = LOCALHOST + port + WEATHER_PATH + "/forecast/localization?lat=52.22977&lon=21.01178";
@@ -125,6 +129,7 @@ class WeatherControllerIntegrationTest {
     }
 
     @Test
+    @Tag("live")
     void getForecastWeatherForLocalizationShouldPass() {
         //given
         String url = LOCALHOST + port + WEATHER_PATH + "/forecast/city?cityName=Warszawa&country=Polska";

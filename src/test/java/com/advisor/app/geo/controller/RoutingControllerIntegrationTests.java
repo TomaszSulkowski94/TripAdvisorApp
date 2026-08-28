@@ -5,6 +5,7 @@ import com.advisor.app.auth.model.User;
 import com.advisor.app.user.model.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -90,6 +91,7 @@ public class RoutingControllerIntegrationTests {
     }
 
     @Test
+    @Tag("live")
     void getAdvicesForCitiesShouldReturnOkWhenCitiesAreValid() {
         //given
         String url = LOCALHOST + port + ROUTING_PATH

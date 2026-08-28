@@ -6,6 +6,7 @@ import com.advisor.app.geo.model.TripAdvice;
 import com.advisor.app.localization.model.City;
 import com.advisor.app.localization.service.LocalizationApiService;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.when;
 @Slf4j
 @SpringBootTest
 @ActiveProfiles("test")
+@Tag("live")
 @ExtendWith(MockitoExtension.class)
 class RoutingServiceImplTest {
 
